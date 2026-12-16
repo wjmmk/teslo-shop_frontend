@@ -3,7 +3,7 @@
     <div class="dropdown">
       <div tabindex="0" role="button"
         class="btn btn-ghost bg-violet-950 rounded-lg lg:hidden md:hidden xl:hidden border-4 border-indigo-500/75"
-        [ngClass]="{ 'hidden': isMenuOpen }" (click)="toggleMenu()">
+        [ngClass]="{ 'hidden': isMenuOpen() }" (click)="toggleMenu()">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
           <path fill-rule="evenodd"
             d="M3 6.75A.75.75 0 0 1 3.75 6h16.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 6.75ZM3 12a.75.75 0 0 1 .75-.75h16.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 12Zm0 5.25a.75.75 0 0 1 .75-.75h16.5a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1-.75-.75Z"
@@ -20,7 +20,7 @@
     </div>
   </div>
 
-  <div class="navbar-center lg:flex" [ngClass]="{ 'block': isMenuOpen, 'hidden': !isMenuOpen }">
+  <div class="navbar-center lg:flex" [ngClass]="{ 'block': isMenuOpen(), 'hidden': !isMenuOpen() }">
     <ul class="flex font-medium flex-col bg-slate-800 md:bg-cyan-300 md:flex-row md:space-x-2 md:gap-2 lg:gap-3
                rtl:space-x-reverse md:mt-0 md:border-0
                dark:bg-gray-800 md:dark:bg-gray-900

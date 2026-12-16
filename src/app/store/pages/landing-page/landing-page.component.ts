@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ProductsService } from '@products/services/products.service';
@@ -8,8 +9,9 @@ import { TrendingCarouselComponent } from './components/trending-carousel/trendi
 
 @Component({
   selector: 'app-landing-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, TrendingCarouselComponent],
+  imports: [RouterLink, NgOptimizedImage, TrendingCarouselComponent],
   templateUrl: './landing-page.component.html',
   styles: [`
     :host {

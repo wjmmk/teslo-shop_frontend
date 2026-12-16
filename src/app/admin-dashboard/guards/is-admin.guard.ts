@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanMatchFn, Route, Router, UrlSegment } from '@angular/router';
+import { CanMatchFn, Router } from '@angular/router';
 import { AuthService } from '@auth/services/auth.service';
 import { firstValueFrom } from 'rxjs';
 
@@ -7,10 +7,7 @@ import { firstValueFrom } from 'rxjs';
  * Guard mejorado con validación de roles y redirección
  * Previene acceso no autorizado al panel de administración
  */
-export const IsAdminGuard: CanMatchFn = async (
-  route: Route,
-  segments: UrlSegment[]
-) => {
+export const IsAdminGuard: CanMatchFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 

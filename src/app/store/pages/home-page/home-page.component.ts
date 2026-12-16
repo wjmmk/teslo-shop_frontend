@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ProductCardSkeletonComponent } from '@products/components/product-card-skeleton/product-card-skeleton.component';
 import { ProductCardComponent } from '@products/components/product-card/product-card.component';
@@ -15,6 +15,7 @@ import { catchError, finalize, switchMap, timeout } from 'rxjs/operators';
 
 @Component({
   selector: 'home-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ProductCardComponent, PaginationComponent, ProductCardSkeletonComponent, SearchBarComponent, ShoppingCartComponent],
   templateUrl: './home-page.component.html'
 })
@@ -25,8 +26,8 @@ export class HomePageComponent  {
   productsCartService = inject(ProductsCartService);
   isCartOpen = this.productsCartService.isCartOpen;
 
-  productosOriginal: any[] = [];
-  productosFiltrados: any[] = [];
+  productosOriginal: Product[] = [];
+  productosFiltrados: Product[] = [];
   paginationService = inject(PaginationService);
 
   products = this.productsCartService.products();

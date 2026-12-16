@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@auth/services/auth.service';
-import { FormUtils } from 'src/app/Utils/form-utils';
+import { FormUtils } from '@utils/form-utils';
 
 @Component({
   selector: 'app-register-page',
@@ -16,6 +17,7 @@ export class RegisterPageComponent {
   formUtils = FormUtils;
   authService = inject(AuthService);
   router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   hasError = signal(false);
 
@@ -37,6 +39,7 @@ export class RegisterPageComponent {
     const formData = this.registerForm.value;
     const { fullName = '', email = '', password = '' } = formData;
     this.authService.register(fullName!, email!, password!)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resp) => {
           this.registerForm.reset();
@@ -45,9 +48,7 @@ export class RegisterPageComponent {
             return;
           }
         },
-        error: (err) => {
-          console.error('Error en el registro:', err);
-          // Manejo de errores aquí
+        error: () => {
            this.hasError.set(true);
            setTimeout(() => {
              this.hasError.set(false);
@@ -60,11 +61,15 @@ export class RegisterPageComponent {
   matchPasswords(passwordKey: string, confirmPasswordKey: string) {
     return (formGroup: AbstractControl) => {
       const password = formGroup.get(passwordKey)?.value;
-      const confirm = formGroup.get(confirmPasswordKey)?.value;
-      if (password !== confirm) {
-        formGroup.get(confirmPasswordKey)?.setErrors({ mismatch: true });
+      const confirmControl = formGroup.get(confirmPasswordKey);
+      if (!confirmControl) return;
+
+      // Preserve other errors (e.g. `required`) instead of wiping them.
+      const { mismatch: _mismatch, ...otherErrors } = confirmControl.errors ?? {};
+      if (password !== confirmControl.value) {
+        confirmControl.setErrors({ ...otherErrors, mismatch: true });
       } else {
-        formGroup.get(confirmPasswordKey)?.setErrors(null);
+        confirmControl.setErrors(Object.keys(otherErrors).length ? otherErrors : null);
       }
     };
   }

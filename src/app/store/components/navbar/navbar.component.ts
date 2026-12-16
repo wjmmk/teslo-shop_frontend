@@ -1,19 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '@auth/services/auth.service';
 
 @Component({
   selector: 'front-navbar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, CommonModule],
   templateUrl: './navbar.component.html'
 })
 export class NavbarComponent {
   authServices = inject(AuthService);
-  isMenuOpen: boolean = false;
+  isMenuOpen = signal(false);
 
   toggleMenu() {
-    this.isMenuOpen = !this.isMenuOpen;
+    this.isMenuOpen.update((open) => !open);
 
     // Solo aplicar en pantallas menores a 1024px (lg)
     const isMobile = window.innerWidth < 1024;
@@ -23,7 +24,7 @@ export class NavbarComponent {
     const salirButton = document.getElementById('salir');
 
     if (isMobile) {
-      if (this.isMenuOpen) {
+      if (this.isMenuOpen()) {
         loginButton?.classList.add('hidden');
         registerButton?.classList.add('hidden');
         adminButton?.classList.add('hidden');
@@ -45,7 +46,7 @@ export class NavbarComponent {
   }
 
   closeMenu() {
-    this.isMenuOpen = false;
+    this.isMenuOpen.set(false);
     setTimeout(() => {
       const loginButton = document.getElementById('login');
       const registerButton = document.getElementById('register');

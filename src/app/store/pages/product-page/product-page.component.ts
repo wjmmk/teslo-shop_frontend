@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductsService } from '@products/services/products.service';
@@ -11,6 +11,7 @@ import { ShoppingCartComponent } from '@store/components/shopping-cart/shopping-
 
 @Component({
     selector: 'app-product-page',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ProductCarouselComponent, ShoppingCartComponent, TransLatePipe, CurrencyPipe],
     templateUrl: './product-page.component.html'
 })

@@ -13,6 +13,7 @@ describe('TrendingCarouselComponent', () => {
     .compileComponents();
 
     fixture = TestBed.createComponent(TrendingCarouselComponent);
+    fixture.componentRef.setInput('products', []);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

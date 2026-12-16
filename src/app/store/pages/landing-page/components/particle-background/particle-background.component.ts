@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 
 interface Particle {
   x: number;
@@ -15,6 +15,7 @@ interface Particle {
 
 @Component({
   selector: 'app-particle-background',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   template: `<canvas #canvas></canvas>`,
   styles: [`

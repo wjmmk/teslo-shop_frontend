@@ -34,17 +34,17 @@ describe('NavbarComponent', () => {
   });
 
   it('should toggle isMenuOpen', () => {
-    expect(component.isMenuOpen).toBeFalse();
+    expect(component.isMenuOpen()).toBeFalse();
     component.toggleMenu();
-    expect(component.isMenuOpen).toBeTrue();
+    expect(component.isMenuOpen()).toBeTrue();
     component.toggleMenu();
-    expect(component.isMenuOpen).toBeFalse();
+    expect(component.isMenuOpen()).toBeFalse();
   });
 
   it('should close menu and reset isMenuOpen', fakeAsync(() => {
-    component.isMenuOpen = true;
+    component.isMenuOpen.set(true);
     component.closeMenu();
-    expect(component.isMenuOpen).toBeFalse();
+    expect(component.isMenuOpen()).toBeFalse();
     tick(400);
   }));
 });

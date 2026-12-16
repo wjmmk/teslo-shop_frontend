@@ -1,15 +1,13 @@
-import { AfterViewInit, Component, ElementRef, input, OnChanges, SimpleChanges, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, input, OnChanges, SimpleChanges, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ProductImagePipe } from '@products/pipes/product-image.pipe';
 
 // import Swiper JS
 import Swiper from 'swiper';
 import { Navigation, Pagination } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/navigation';
-import 'swiper/css/pagination';
 
 @Component({
   selector: 'product-carousel',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ProductImagePipe],
   templateUrl: './product-carousel.component.html'
 })

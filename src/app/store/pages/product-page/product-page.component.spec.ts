@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 
@@ -41,6 +41,7 @@ describe('ProductPageComponent', () => {
       imports: [ProductPageComponent],
       providers: [
         provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { params: { idSlug: 'test-product' } } } },
         { provide: ProductsService, useValue: productsServiceMock },
         { provide: ProductsCartService, useValue: mockCartService }
       ]
@@ -60,7 +61,8 @@ describe('ProductPageComponent', () => {
   });
 
   it('should extract productIdOrSlug from route', () => {
-    expect(component.productIdOrSlug).toBeDefined();
+    expect(component.productIdOrSlug).toBe('test-product');
+    expect(productsServiceMock.getProductByIdOrSlug).toHaveBeenCalledWith('test-product');
   });
 
   it('should toggle cart open state', () => {

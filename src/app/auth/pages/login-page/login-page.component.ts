@@ -1,19 +1,22 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@auth/services/auth.service';
-import { FormUtils } from 'src/app/Utils/form-utils';
+import { FormUtils } from '@utils/form-utils';
 
 @Component({
   selector: 'login-page',
   imports: [RouterLink, ReactiveFormsModule],
-  templateUrl: './login-page.component.html'
+  templateUrl: './login-page.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPageComponent {
   fb = inject(FormBuilder);
   formUtils = FormUtils;
   authService = inject(AuthService);
   router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   hasError = signal(false);
   isPosting = signal(false);
@@ -33,12 +36,11 @@ export class LoginPageComponent {
       }, 3000);
       return;
     }
-   // console.log(this.loginForm.value);
     const { email = '', password } = this.loginForm.value;
     this.authService.login(email!, password!)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resp) => {
-          //console.log(resp);
           this.isPosting.set(false);
           this.loginForm.reset();
 

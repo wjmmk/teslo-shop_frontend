@@ -9,11 +9,11 @@
         <path
           d="M15 6.954 8.978 9.86a2.25 2.25 0 0 1-1.956 0L1 6.954V11.5A1.5 1.5 0 0 0 2.5 13h11a1.5 1.5 0 0 0 1.5-1.5V6.954Z" />
       </svg>
-      <input type="text" class="grow" id="email" name="email" autocomplete="email" placeholder="Email"
+      <input type="text" class="grow" id="email" name="email" autocomplete="email" placeholder="Email" aria-label="Correo electrónico"
         formControlName="email" />
     </label>
     @if (formUtils.isValidField(loginForm, 'email')) {
-    <span class="block mt-1 text-sm text-red-500">
+    <span class="block mt-1 text-sm text-red-500" role="alert">
       {{ formUtils.getFieldError(loginForm, 'email') }}
     </span>
     }
@@ -26,11 +26,11 @@
              .146-.353l3.955-3.955A4 4 0 1 1 14 6Zm-4-2a.75.75 0 0 0 0 1.5.5.5 0 0 1 .5.5.75.75 0 0 0 1.5 0 2 2 0 0 0-2-2Z"
           clip-rule="evenodd" />
       </svg>
-      <input type="password" id="password" name="password" autocomplete="new-password" class="grow"
-        placeholder="Password" formControlName="password" />
+      <input type="password" id="password" name="password" autocomplete="current-password" class="grow"
+        placeholder="Password" aria-label="Contraseña" formControlName="password" />
     </label>
     @if (formUtils.isValidField(loginForm, 'password')) {
-    <span class="block mt-1 text-sm text-red-500">
+    <span class="block mt-1 text-sm text-red-500" role="alert">
       {{ formUtils.getFieldError(loginForm, 'password') }}
     </span>
     }

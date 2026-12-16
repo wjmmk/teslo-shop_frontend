@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
+import { TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 
@@ -35,14 +35,25 @@ describe('AuthService', () => {
     httpMock = TestBed.inject(HttpTestingController);
   }
 
+  /**
+   * AuthService owns an rxResource that runs checkStatus() inside an effect.
+   * Flushing effects right after creation makes that initial check deterministic.
+   */
+  function createService(): AuthService {
+    const service = TestBed.inject(AuthService);
+    TestBed.flushEffects();
+    return service;
+  }
+
   afterEach(() => {
     httpMock?.verify();
+    localStorage.clear();
   });
 
   it('should be created', fakeAsync(() => {
     localStorage.clear();
     configureTestingModule();
-    const service = TestBed.inject(AuthService);
+    const service = createService();
     tick();
     expect(service).toBeTruthy();
     expect(service.authStatus()).toBe('not-authenticated');
@@ -52,7 +63,7 @@ describe('AuthService', () => {
     it('should have not-authenticated status when no token', fakeAsync(() => {
       localStorage.clear();
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
       flushMicrotasks();
       expect(service.authStatus()).toBe('not-authenticated');
     }));
@@ -60,7 +71,7 @@ describe('AuthService', () => {
     it('should have null user and token initially', () => {
       localStorage.clear();
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
       expect(service.user()).toBeNull();
       expect(service.token()).toBeNull();
       expect(service.isAdmin()).toBeFalse();
@@ -71,7 +82,7 @@ describe('AuthService', () => {
     it('should login successfully and update state', fakeAsync(() => {
       localStorage.clear();
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
       flushMicrotasks();
 
       let result: boolean | undefined;
@@ -93,7 +104,7 @@ describe('AuthService', () => {
     it('should handle login failure', fakeAsync(() => {
       localStorage.clear();
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
       flushMicrotasks();
 
       let result: boolean | undefined;
@@ -115,7 +126,7 @@ describe('AuthService', () => {
     it('should register successfully and update state', fakeAsync(() => {
       localStorage.clear();
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
       flushMicrotasks();
 
       let result: boolean | undefined;
@@ -139,7 +150,7 @@ describe('AuthService', () => {
     it('should handle register failure', fakeAsync(() => {
       localStorage.clear();
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
       flushMicrotasks();
 
       let result: boolean | undefined;
@@ -159,7 +170,7 @@ describe('AuthService', () => {
     it('should return false and logout when no token', fakeAsync(() => {
       localStorage.clear();
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
       flushMicrotasks();
 
       service.checkStatus().subscribe((result) => {
@@ -173,7 +184,7 @@ describe('AuthService', () => {
     it('should check status with valid token', fakeAsync(() => {
       localStorage.setItem('token', 'existing-token');
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
 
       const req = httpMock.expectOne(`${baseUrl}/auth/check-status`);
       expect(req.request.method).toBe('GET');
@@ -189,7 +200,7 @@ describe('AuthService', () => {
     it('should handle check-status HTTP failure', fakeAsync(() => {
       localStorage.setItem('token', 'expired-token');
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
 
       const req = httpMock.expectOne(`${baseUrl}/auth/check-status`);
       req.flush('Token expired', { status: 401, statusText: 'Unauthorized' });
@@ -206,7 +217,7 @@ describe('AuthService', () => {
     it('should clear all auth state', fakeAsync(() => {
       localStorage.setItem('token', 'some-token');
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
 
       const req = httpMock.expectOne(`${baseUrl}/auth/check-status`);
       req.flush(mockAuthResponse);
@@ -225,7 +236,7 @@ describe('AuthService', () => {
     it('should return true for admin users', fakeAsync(() => {
       localStorage.clear();
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
       flushMicrotasks();
 
       service.login('admin@test.com', 'password').subscribe();
@@ -238,7 +249,7 @@ describe('AuthService', () => {
     it('should return false for regular users', fakeAsync(() => {
       localStorage.clear();
       configureTestingModule();
-      const service = TestBed.inject(AuthService);
+      const service = createService();
       flushMicrotasks();
 
       service.login('test@test.com', 'password').subscribe();

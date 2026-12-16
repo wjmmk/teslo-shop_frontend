@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductsService } from '@products/services/products.service';
@@ -8,6 +8,7 @@ import { ProductDetailsComponent } from './product-details/product-details.compo
 
 @Component({
   selector: 'product-admin-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ProductDetailsComponent],
   templateUrl: './product-admin-page.component.html'
 })

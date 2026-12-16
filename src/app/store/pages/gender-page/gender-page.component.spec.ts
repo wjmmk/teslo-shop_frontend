@@ -1,3 +1,4 @@
+import { Product } from '@products/interfaces/product.interface';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -68,7 +69,7 @@ describe('GenderPageComponent', () => {
       { title: 'Camiseta Azul' },
       { title: 'Pantalon Rojo' },
       { title: 'Camiseta Verde' }
-    ];
+    ] as Product[];
 
     component.filtrarProductos('Camiseta');
     expect(component.productosFiltrados.length).toBe(2);

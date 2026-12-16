@@ -75,7 +75,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
       <!-- Men -->
       <a routerLink="/gender/men" class="group relative h-[500px] overflow-hidden rounded-3xl cursor-pointer shadow-2xl">
-        <img src="assets/images/1549268-00-A_2.jpg" alt="Hombres" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110">
+        <img ngSrc="assets/images/1549268-00-A_2.jpg" fill alt="Colección de Hombres" class="object-cover transition-transform duration-1000 group-hover:scale-110">
         <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
         <div class="absolute bottom-0 left-0 w-full p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
           <h3 class="text-3xl font-bold text-white mb-2">Hombres</h3>
@@ -86,7 +86,7 @@
 
       <!-- Women -->
       <a routerLink="/gender/women" class="group relative h-[500px] overflow-hidden rounded-3xl cursor-pointer shadow-2xl md:-mt-8"> <!-- Staggered effect -->
-        <img src="assets/images/1740270-00-A_0_2000.jpg" alt="Mujeres" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110">
+        <img ngSrc="assets/images/1740270-00-A_0_2000.jpg" fill alt="Colección de Mujeres" class="object-cover transition-transform duration-1000 group-hover:scale-110">
         <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
         <div class="absolute bottom-0 left-0 w-full p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
           <h3 class="text-3xl font-bold text-white mb-2">Mujeres</h3>
@@ -97,7 +97,7 @@
 
       <!-- Kids -->
       <a routerLink="/gender/kid" class="group relative h-[500px] overflow-hidden rounded-3xl cursor-pointer shadow-2xl">
-        <img src="assets/images/1742702-00-A_1.jpg" alt="Niños" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110">
+        <img ngSrc="assets/images/1742702-00-A_1.jpg" fill alt="Colección de Niños" class="object-cover transition-transform duration-1000 group-hover:scale-110">
         <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
         <div class="absolute bottom-0 left-0 w-full p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
           <h3 class="text-3xl font-bold text-white mb-2">Niños</h3>
@@ -123,7 +123,11 @@
 
     <div class="mb-8">
       @if (productsResource.value()?.products; as products) {
-        <app-trending-carousel [products]="products" />
+        @defer (on viewport) {
+          <app-trending-carousel [products]="products" />
+        } @placeholder {
+          <div class="flex justify-center p-12 min-h-[400px]" aria-hidden="true"></div>
+        }
       } @else {
         <div class="flex justify-center p-12">
           <span class="loading loading-spinner loading-lg text-primary"></span>

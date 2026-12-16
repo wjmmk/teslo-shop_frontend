@@ -1,5 +1,8 @@
 <!-- BURBUJA FLOTANTE -->
-<div
+<button
+  type="button"
+  aria-label="Abrir asistente de chat"
+  [attr.aria-expanded]="isOpen()"
   class="fixed bottom-8 right-8 z-50 bg-primary text-white w-14 h-14 rounded-2xl cursor-pointer shadow-[0_0_20px_rgba(99,102,241,0.5)] hover:shadow-[0_0_30px_rgba(99,102,241,0.8)] transition-all duration-300 flex items-center justify-center group border border-white/20 active:scale-90"
   [class.hidden]="productsCartService.isCartOpen()"
   (click)="toggleChat()"
@@ -7,7 +10,7 @@
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-7 h-7 group-hover:rotate-12 transition-transform">
     <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
   </svg>
-</div>
+</button>
 
 <!-- PANEL DEL CHAT -->
 @if (isOpen()) {
@@ -28,7 +31,7 @@
         </div>
       </div>
     </div>
-    <button (click)="toggleChat()" class="text-white/80 hover:text-white transition-colors p-1 relative z-10">
+    <button type="button" aria-label="Cerrar chat" (click)="toggleChat()" class="text-white/80 hover:text-white transition-colors p-1 relative z-10">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
       </svg>
@@ -54,7 +57,7 @@
   <!-- Input Area -->
   <div class="p-4 bg-black/20 border-t border-white/5">
     <div class="relative flex items-center gap-2">
-      <input type="text" name="assistant" id="chat"
+      <input type="text" name="assistant" id="chat" aria-label="Escribe tu mensaje"
         class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-md"
         placeholder="Escribe algo increíble..."
         [(ngModel)]="userMessage"
@@ -62,6 +65,8 @@
         (keyup.enter)="sendMessage()" />
       
       <button 
+        type="button"
+        aria-label="Enviar mensaje"
         (click)="sendMessage()"
         class="bg-primary hover:bg-primary-focus text-white p-3 rounded-xl transition-all duration-300 shadow-lg shadow-primary/20 active:scale-95 disabled:opacity-50"
         [disabled]="!userMessage().trim()"

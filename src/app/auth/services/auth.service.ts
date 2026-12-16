@@ -39,7 +39,7 @@ export class AuthService {
     .pipe(
       tap(({ user, token }) => this.handleAuthSuccess({ user, token })),
       map(() => true),
-      catchError((err: any) => this.handleAuthError(err))
+      catchError(() => this.handleAuthError())
     );
   }
 
@@ -48,7 +48,7 @@ export class AuthService {
     .pipe(
       tap(({ user, token }) => this.handleAuthSuccess({ user, token })),
       map(() => true),
-      catchError((err: any) => this.handleAuthError(err))
+      catchError(() => this.handleAuthError())
     );
   }
 
@@ -63,7 +63,7 @@ export class AuthService {
     .pipe(
       tap(({ user, token }) => this.handleAuthSuccess({ user, token })),
       map(() => true),
-      catchError((err: any) => this.handleAuthError(err))
+      catchError(() => this.handleAuthError())
     );
   }
 
@@ -81,7 +81,7 @@ export class AuthService {
     localStorage.setItem('token', token);
   }
 
-  private handleAuthError(err: any): Observable<boolean>{
+  private handleAuthError(): Observable<boolean> {
     this.logout();
     return of(false);
   }

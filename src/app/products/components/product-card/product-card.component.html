@@ -1,6 +1,6 @@
 <div class="card card-compact bg-base-100 rounded-[5px] shadow-xl animate-fadeIn overflow-hidden">
   <figure [routerLink]="['/product', product().slug]" class="cursor-pointer">
-    <img [src]="product().images | productImage" class="h-auto max-w-full rounded-none" [alt]="product().title" />
+    <img [ngSrc]="product().images | productImage" width="400" height="400" class="h-auto max-w-full rounded-none" [alt]="product().title" />
   </figure>
   <div class="card-body rounded-none bg-slate-950">
     <h2 [routerLink]="['/product', product().slug]"

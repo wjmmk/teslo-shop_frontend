@@ -1,5 +1,5 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, inject, Input } from '@angular/core';
+import { DecimalPipe, NgOptimizedImage } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Product } from '@products/interfaces/product.interface';
 import { ProductImagePipe } from '@products/pipes/product-image.pipe';
@@ -8,7 +8,8 @@ import { ProductsCartService } from '@products/services/products-cart.service';
 
 @Component({
   selector: 'shopping-cart',
-  imports: [DecimalPipe, ProductImagePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DecimalPipe, NgOptimizedImage, ProductImagePipe],
   templateUrl: './shopping-cart.component.html',
   styleUrl: './shopping-cart.component.css'
 })

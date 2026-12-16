@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ChatAssistantComponent } from './chat-assistant.component';
 
 describe('ChatAssistantComponent', () => {
@@ -8,7 +10,8 @@ describe('ChatAssistantComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ChatAssistantComponent]
+      imports: [ChatAssistantComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     })
     .compileComponents();
 

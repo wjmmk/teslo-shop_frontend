@@ -68,6 +68,7 @@ describe('RegisterPageComponent', () => {
     confirmControl?.setValue('');
     expect(confirmControl?.valid).toBeFalse();
 
+    component.registerForm.get('password')?.setValue('somepassword');
     confirmControl?.setValue('somepassword');
     expect(confirmControl?.valid).toBeTrue();
   });

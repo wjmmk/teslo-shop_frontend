@@ -1,15 +1,16 @@
-import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProductCarouselComponent } from '@products/components/product-carousel/product-carousel.component';
-import { Product } from '@products/interfaces/product.interface';
+import { Gender, Product, Size } from '@products/interfaces/product.interface';
 import { ProductsService } from '@products/services/products.service';
 import { FormErrorLabelComponent } from '@shared/components/form-error-label/form-error-label.component';
 import { firstValueFrom } from 'rxjs';
-import { FormUtils } from 'src/app/Utils/form-utils';
+import { FormUtils } from '@utils/form-utils';
 
 @Component({
   selector: 'product-details',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ProductCarouselComponent, ReactiveFormsModule, FormErrorLabelComponent],
   templateUrl: './product-details.component.html'
 })
@@ -44,7 +45,7 @@ export class ProductDetailsComponent implements OnInit {
     price: [0, [Validators.required, Validators.min(0)]],
     stock: [0, [Validators.required, Validators.min(0)]],
     sizes: [['']],
-    images: [[]],
+    images: [[] as string[]],
     tags: [''],
     gender: [
       'men',
@@ -62,7 +63,14 @@ export class ProductDetailsComponent implements OnInit {
       this.productForm.markAllAsTouched();
 
       const productLike: Partial<Product> = {
-        ...(formValue as any),
+        title: formValue.title ?? '',
+        description: formValue.description ?? '',
+        slug: formValue.slug ?? '',
+        price: formValue.price ?? 0,
+        stock: formValue.stock ?? 0,
+        sizes: (formValue.sizes ?? []) as Size[],
+        images: formValue.images ?? [],
+        gender: (formValue.gender ?? Gender.Men) as Gender,
         tags:
           typeof formValue.tags === 'string'
             ? formValue.tags
@@ -87,7 +95,7 @@ export class ProductDetailsComponent implements OnInit {
       setTimeout(() => {
         this.wasSaved.set(false);
       }, 2000);
-      this.productForm.reset(this.product() as any);
+      this.productForm.reset(this.toFormValue(this.product()));
     }
   }
 
@@ -101,10 +109,13 @@ export class ProductDetailsComponent implements OnInit {
     this.productForm.patchValue({ sizes: currentSizes });
   }
 
-  setFormValue(formLike: Partial<Product>) {
-   // this.productForm.patchValue(formLike as any);
-    this.productForm.reset(this.product() as any);
-    this.productForm.patchValue({tags: formLike.tags?.join(', ') });
+  setFormValue(formLike: Product) {
+    this.productForm.reset(this.toFormValue(formLike));
+  }
+
+  /** Maps a Product to the shape of the form (tags are edited as a comma separated string). */
+  private toFormValue(product: Product) {
+    return { ...product, tags: product.tags?.join(', ') ?? '' };
   }
 
   // Manejo de las imagenes.
@@ -114,9 +125,9 @@ export class ProductDetailsComponent implements OnInit {
     const fileList = (event.target as HTMLInputElement).files;
     this.imageFileList = fileList ?? undefined;
 
-    if (fileList!.length < 5) {
+    if (fileList && fileList.length < 5) {
       /* alert('No se pueden seleccionar más de 5 imágenes'); */
-      const imageUrlss = Array.from(fileList ?? []).map((file) => URL.createObjectURL(file));
+      const imageUrlss = Array.from(fileList).map((file) => URL.createObjectURL(file));
       this.tempImages.set(imageUrlss);
 
       return;

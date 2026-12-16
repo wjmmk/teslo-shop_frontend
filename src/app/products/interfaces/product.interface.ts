@@ -33,6 +33,7 @@ export enum Size {
   S = "S",
   XS = "XS",
   Xl = "XL",
+  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values -- legacy alias kept for backwards compatibility
   Xs = "XS",
   Xxl = "XXL",
 }

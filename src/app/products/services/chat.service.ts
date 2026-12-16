@@ -4,11 +4,22 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '@environments/environment';
 
+export interface ChatProductContext {
+  id?: string;
+  title?: string;
+  slug?: string;
+  price?: number;
+}
+
+export interface ChatContext {
+  products?: ChatProductContext[];
+}
+
 export interface ChatResponse {
   success: boolean;
   question: string;
   answer: string;
-  context?: any;
+  context?: ChatContext;
   timestamp: Date;
 }
 

@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input, ViewEncapsulation, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, input, ViewEncapsulation, AfterViewInit, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { Product } from '@products/interfaces/product.interface';
 import { ProductCardComponent } from '@products/components/product-card/product-card.component';
 import { SwiperOptions } from 'swiper/types';
@@ -12,6 +12,7 @@ register();
 
 @Component({
   selector: 'app-trending-carousel',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [ProductCardComponent],
   template: `

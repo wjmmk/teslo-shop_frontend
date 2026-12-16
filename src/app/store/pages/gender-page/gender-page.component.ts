@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { Product } from '@products/interfaces/product.interface';
 import { ProductCardSkeletonComponent } from '@products/components/product-card-skeleton/product-card-skeleton.component';
 import { ProductCardComponent } from '@products/components/product-card/product-card.component';
 import { SearchBarComponent } from '@products/components/search-bar/search-bar.component';
@@ -14,6 +15,7 @@ import { catchError, finalize, switchMap, timeout } from 'rxjs/operators';
 
 @Component({
     selector: 'app-gender-page',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ProductCardComponent, PaginationComponent, ShoppingCartComponent, ProductCardSkeletonComponent, SearchBarComponent],
     templateUrl: './gender-page.component.html'
 })
@@ -28,12 +30,12 @@ export class GenderPageComponent {
   
   isCartOpen = this.productsCartService.isCartOpen;
 
-  productosOriginal: any[] = [];
-  productosFiltrados: any[] = [];
+  productosOriginal: Product[] = [];
+  productosFiltrados: Product[] = [];
 
   gender = toSignal(this.route.params.pipe(
     map( ({ gender }) => {
-      return gender;
+      return gender as string;
     })
   ))
 

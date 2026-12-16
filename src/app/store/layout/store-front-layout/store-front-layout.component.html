@@ -5,4 +5,8 @@
     <router-outlet />
   <app-footer />
 </section>
-<chat-assistant />
+@defer (on idle) {
+  <chat-assistant />
+} @placeholder {
+  <span class="hidden"></span>
+}

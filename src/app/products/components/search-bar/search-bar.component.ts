@@ -1,4 +1,6 @@
-import { Component, EventEmitter, inject, Output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, inject, Output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NgOptimizedImage } from '@angular/common';
 import { Router } from '@angular/router';
 import { Product } from '@products/interfaces/product.interface';
 import { ProductImagePipe } from '@products/pipes/product-image.pipe';
@@ -8,13 +10,16 @@ import { debounceTime, distinctUntilChanged, Subscription } from 'rxjs';
 @Component({
   selector: 'search-bar',
   templateUrl: './search-bar.component.html',
-  imports: [ProductImagePipe]
+  imports: [NgOptimizedImage, ProductImagePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchBarComponent {
    // Agregamos el EventEmitter
+  // eslint-disable-next-line @angular-eslint/no-output-native -- public API used by parent templates
   @Output() search = new EventEmitter<string>();
   private readonly _router = inject(Router);
   private readonly _productsService = inject(ProductsService);
+  private readonly destroyRef = inject(DestroyRef);
 
   // Signals
   products = signal<Product[]>([]);
@@ -44,7 +49,8 @@ export class SearchBarComponent {
       .getAllProductsToFilter(term)
       .pipe(
         debounceTime(300),
-        distinctUntilChanged()
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
         next: (response) => {
@@ -76,9 +82,5 @@ export class SearchBarComponent {
       this.inputFocused.set(false);
       this.products.set([]); // Limpiar resultados al perder el foco
     }, 200);
-  }
-
-  ngOnDestroy(): void {
-    this.searchSubscription?.unsubscribe();
   }
 }

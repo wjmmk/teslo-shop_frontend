@@ -69,8 +69,6 @@ describe('ProductCardComponent', () => {
   });
 
   it('should recalculate visualRating when product changes', () => {
-    const initialRating = component.visualRating;
-
     const newProduct = { ...mockProduct, id: '2', title: 'New Product' };
     (component as any).product = newProduct;
     component.ngOnChanges({

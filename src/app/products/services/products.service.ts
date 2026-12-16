@@ -4,18 +4,18 @@ import { User } from '@auth/interfaces/user.interface';
 import { environment } from '@environments/environment';
 import { Gender, Product, ProductsResponse } from '@products/interfaces/product.interface';
 import { Options } from '@products/interfaces/product.option.interface';
-import { delay, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
+import { forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 
 
 const baseUrl = environment.baseUrl;
 
-const option2 = {
+const SEARCH_OPTIONS: Required<Options> = {
   limit: 16,
   offset: 0,
   gender: ''
 };
 
-const emtyProduct: Product = {
+const emptyProduct: Product = {
   id: 'new',
   title: '',
   price: 0,
@@ -49,25 +49,21 @@ export class ProductsService {
       params: { limit, offset, gender }
     })
       .pipe(
-        //tap((products) => console.log('Productos de la Tienda: ', products)),
         tap((resp) => this.productsCache.set(key, resp))
       )
   }
 
   //Estamos manejando la busqueda de productos
   getAllProductsToFilter(term: string): Observable<ProductsResponse> {
-    const { limit, offset, gender } = option2;
+    const { limit, offset, gender } = SEARCH_OPTIONS;
 
     const request = this.http.get<ProductsResponse>(`${baseUrl}/products`, {
       params: { limit, offset, gender }
     }).pipe(
-      //tap((resp) => console.log('Search term: ', resp)),
       map((resp) => ({
         ...resp,
         products: resp.products.filter(product => {
-          const resp = product.title.toLowerCase().includes(term.toLowerCase());
-          //console.log('Filtered Product: ', product);
-          return resp;
+          return product.title.toLowerCase().includes(term.toLowerCase());
         })
       }))
     );
@@ -80,21 +76,18 @@ export class ProductsService {
     }
     return this.http.get<Product>(`${baseUrl}/products/${idSlug}`)
       .pipe(
-        // delay(2000),
-        // tap((product) => console.log('Producto de la Tienda: ', product)),
         tap((product) => this.productCache.set(idSlug, product))
       )
   }
 
   getProductById(id: string): Observable<Product> {
-    if (id === 'new') return of(emtyProduct); // Esto es para que no me de error al momento de crear un nuevo producto.
+    if (id === 'new') return of(emptyProduct); // Esto es para que no me de error al momento de crear un nuevo producto.
 
     if (this.productCache.has(id)) {
       return of(this.productCache.get(id)!);
     }
     return this.http.get<Product>(`${baseUrl}/products/${id}`)
       .pipe(
-        tap((product) => console.log('Producto de la Tienda: ', product)),
         tap((product) => this.productCache.set(id, product))
       )
   }
@@ -155,6 +148,6 @@ export class ProductsService {
   uploadProductImages(images?: FileList): Observable<string[]> {
     if (!images) return of([]);
     const uploadObservables = Array.from(images).map((imageFile) => this.uploadProductImage(imageFile));
-    return forkJoin(uploadObservables).pipe(tap((images) => console.log('Imagenes subidas: ', images)));
+    return forkJoin(uploadObservables);
   }
 }

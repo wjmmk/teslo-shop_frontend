@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ChatService } from '@products/services/chat.service';
@@ -9,6 +9,7 @@ import { ProductsCartService } from '@products/services/products-cart.service';
   selector: 'chat-assistant',
   imports: [FormsModule, CommonModule],
   templateUrl: './chat-assistant.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './chat-assistant.component.css'
 })
 export class ChatAssistantComponent {
@@ -43,14 +44,9 @@ export class ChatAssistantComponent {
 
   async sendMessage() {
     const message = this.userMessage().trim();
-    console.log('📤 Mensaje enviado:', message);
-
     // Validación
     if (!message) return;
-    if (this.isLoading()) {
-      console.warn('⏳ Ya hay una consulta en proceso');
-      return;
-    }
+    if (this.isLoading()) return;
 
     // 1. Agregar mensaje del usuario
     this.messages.update((msgs) => [
@@ -92,15 +88,7 @@ export class ChatAssistantComponent {
         return newMessages;
       });
 
-      console.log('✅ Respuesta recibida:', response);
-
-      // 6. Si hay contexto de productos, podrías hacer algo adicional
-      if (response.context?.products?.length > 0) {
-        this.handleProductContext(response.context.products);
-      }
-    } catch (error: any) {
-      console.error('❌ Error al enviar mensaje:', error);
-
+    } catch (error: unknown) {
       // Reemplazar mensaje de "escribiendo..." con error
       this.messages.update((msgs) => {
         const newMessages = [...msgs];
@@ -113,24 +101,11 @@ export class ChatAssistantComponent {
       });
 
       // Setear error para mostrar en la UI si es necesario
-      this.error.set(error.message || 'Error desconocido');
+      this.error.set(error instanceof Error && error.message ? error.message : 'Error desconocido');
     } finally {
       // 7. Desactivar loading
       this.isLoading.set(false);
     }
-  }
-
-  /**
-   * Maneja el contexto de productos devuelto por la IA
-   * (Opcional: puedes usarlo para hacer algo especial con los productos encontrados)
-   */
-  private handleProductContext(products: any[]) {
-    console.log('🛍️ Productos encontrados:', products);
-
-    // Ejemplo: podrías agregar un mensaje adicional con enlaces a productos
-    // o actualizar algún estado en el servicio de carrito
-
-    // Por ahora solo lo logueamos
   }
 
   /**

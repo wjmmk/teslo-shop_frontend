@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ProductTableComponent } from "../product-table/product-table.component";
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ProductsService } from '@products/services/products.service';
@@ -8,6 +8,7 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'products-admin-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ProductTableComponent, PaginationComponent, RouterLink],
   templateUrl: './products-admin-page.component.html'
 })

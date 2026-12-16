@@ -17,7 +17,7 @@
     }
     @for (product of products(); track product.id) {
     <div class="flex items-center bg-white/5 backdrop-blur-md border border-white/5 rounded-lg p-2 shadow-md">
-      <img [src]="product.images[0] | productImage" alt="producto" class="w-16 h-16 object-cover rounded-lg" />
+      <img [ngSrc]="product.images[0] | productImage" width="64" height="64" [alt]="product.title" class="w-16 h-16 object-cover rounded-lg" />
       <div class="ml-3 flex-1">
         <h3 class="font-semibold text-sm text-white/90">{{ product.title }}</h3>
         <p class="text-white/40 text-xs">Cantidad: {{ product.stock }}</p>
