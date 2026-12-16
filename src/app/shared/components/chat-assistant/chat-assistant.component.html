@@ -42,14 +42,61 @@
   <div class="flex-1 overflow-y-auto p-6 space-y-4 bg-transparent custom-scrollbar chat-messages">
     @for (msg of messages(); track $index) {
     <div class="flex flex-col" [ngClass]="{'items-end': msg.from === 'user', 'items-start': msg.from === 'bot'}">
-      <div class="max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed" 
+      <div class="max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed break-words"
            [ngClass]="{
             'bg-primary text-white rounded-tr-none shadow-lg shadow-primary/20': msg.from === 'user',
             'bg-white/10 backdrop-blur-md text-gray-200 border border-white/5 rounded-tl-none': msg.from === 'bot'
           }">
-        {{ msg.text }}
+        @if (msg.from === 'user') {
+          <span class="whitespace-pre-line">{{ msg.text }}</span>
+        } @else {
+          @for (block of msg.blocks; track $index) {
+            @if (block.type === 'list') {
+              <ul class="list-disc pl-5 my-1 space-y-1">
+                @for (item of block.items; track $index) {
+                  <li>
+                    @for (seg of item; track $index) {
+                      @if (seg.bold) { <strong>{{ seg.text }}</strong> } @else { {{ seg.text }} }
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="whitespace-pre-line my-1">
+                @for (seg of block.segments; track $index) {
+                  @if (seg.bold) { <strong>{{ seg.text }}</strong> } @else { {{ seg.text }} }
+                }
+              </p>
+            }
+          }
+        }
       </div>
       <span class="text-[9px] text-gray-500 mt-1 px-1">{{ msg.from === 'user' ? 'Tú' : 'Asistente' }}</span>
+    </div>
+    }
+
+    @if (isLoading()) {
+    <div class="flex flex-col items-start" role="status" aria-live="polite">
+      <div class="max-w-[85%] px-4 py-3 rounded-2xl rounded-tl-none text-sm bg-white/10 text-gray-200 border border-white/5">
+        ⏳ Buscando información...
+      </div>
+      @if (isSlow()) {
+        <span class="text-[10px] text-amber-300 mt-1 px-1">
+          El servidor puede tardar hasta ~1 min en despertar. Gracias por esperar.
+        </span>
+      }
+    </div>
+    }
+
+    @if (messages().length === 1 && !isLoading()) {
+    <div class="flex flex-wrap gap-2 pt-2">
+      @for (question of quickQuestions; track question) {
+        <button type="button"
+          class="text-xs px-3 py-2 rounded-full border border-white/10 bg-white/5 text-gray-200 hover:bg-primary/30 transition-colors"
+          (click)="sendQuickQuestion(question)">
+          {{ question }}
+        </button>
+      }
     </div>
     }
   </div>
@@ -60,7 +107,8 @@
       <input type="text" name="assistant" id="chat" aria-label="Escribe tu mensaje"
         class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-md"
         placeholder="Escribe algo increíble..."
-        [(ngModel)]="userMessage"
+        [maxlength]="maxLength"
+        [ngModel]="userMessage()"
         (ngModelChange)="userMessage.set($event)"
         (keyup.enter)="sendMessage()" />
       
@@ -69,12 +117,15 @@
         aria-label="Enviar mensaje"
         (click)="sendMessage()"
         class="bg-primary hover:bg-primary-focus text-white p-3 rounded-xl transition-all duration-300 shadow-lg shadow-primary/20 active:scale-95 disabled:opacity-50"
-        [disabled]="!userMessage().trim()"
+        [disabled]="!userMessage().trim() || isLoading()"
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
         </svg>
       </button>
+    </div>
+    <div class="mt-1 text-right text-[10px] text-gray-500" aria-live="off">
+      {{ userMessage().length }}/{{ maxLength }}
     </div>
   </div>
 </div>

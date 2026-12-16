@@ -1,0 +1,9 @@
+# Proxy de la API: el front llama a su mismo dominio (/api/*) y Netlify
+# reenvía la petición al backend NestJS desplegado en Render.
+# Sin esto, https://<sitio>.netlify.app/api/* devuelve 404 porque Netlify
+# solo sirve el front estático.
+[[redirects]]
+  from = "/api/*"
+  to = "https://nest-teslo-shop-4ifl.onrender.com/api/:splat"
+  status = 200
+  force = true

@@ -1,155 +1,153 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { ChatService } from '@products/services/chat.service';
+import { ChatHistoryTurn, ChatService } from '@products/services/chat.service';
 import { ProductsCartService } from '@products/services/products-cart.service';
+import { MarkdownBlock, parseMarkdown } from './chat-markdown';
+
+export const MAX_MESSAGE_LENGTH = 500;
+export const MAX_HISTORY_TURNS = 6;
+export const SLOW_RESPONSE_MS = 8000;
+
+const WELCOME_TEXT =
+  '👋 ¡Hola! Soy el asistente de Teslo Shop. ¿En qué puedo ayudarte hoy?';
+
+interface ChatMessage {
+  from: 'user' | 'bot';
+  text: string;
+  blocks: MarkdownBlock[];
+  timestamp: Date;
+  /** Solo los mensajes reales de la conversación viajan como historial. */
+  inHistory: boolean;
+}
+
+/** Traduce un error HTTP a un mensaje comprensible para el usuario. */
+export function mapChatError(error: unknown): string {
+  const status = error instanceof HttpErrorResponse ? error.status : -1;
+  switch (status) {
+    case 0:
+      return 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+    case 400:
+      return 'Tu pregunta no es válida o es demasiado larga. Intenta reformularla.';
+    case 429:
+      return 'Has hecho demasiadas consultas. Espera un momento antes de volver a intentarlo.';
+    case 503:
+      return 'El asistente no está disponible en este momento. Intenta más tarde.';
+    default:
+      return 'Lo siento, hubo un error al procesar tu solicitud. Por favor intenta de nuevo.';
+  }
+}
 
 @Component({
   selector: 'chat-assistant',
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, NgClass],
   templateUrl: './chat-assistant.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './chat-assistant.component.css'
+  styleUrl: './chat-assistant.component.css',
 })
 export class ChatAssistantComponent {
-  productsCartService = inject(ProductsCartService);
-  isOpen = signal(false); // Controla abrir/cerrar el chat
- // messages = signal<{ from: 'user' | 'bot', text: string }[]>(['Bienvenido al Asistente de Chat. ¿Estoy aqui para ayudarte a encontrar lo que buscas?'].map(text => ({ from: 'bot', text })));
-  userMessage = signal('');
+  private readonly chatService = inject(ChatService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly productsCartService = inject(ProductsCartService);
 
-  messages = signal<{ from: 'user' | 'bot'; text: string; timestamp?: Date }[]>([
-    {
-      from: 'bot',
-      text: '👋 ¡Hola! Bienvenido al Asistente de Chat. ¿Estoy aqui para ayudarte a encontrar lo que buscas?',
-      timestamp: new Date(),
-    },
-  ]);
-  isLoading = signal(false); // Nuevo: indica si está esperando respuesta
-  error = signal<string | null>(null); // Nuevo: manejo de errores
+  readonly maxLength = MAX_MESSAGE_LENGTH;
+  readonly isOpen = signal(false);
+  readonly userMessage = signal('');
+  readonly isLoading = signal(false);
+  readonly isSlow = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly messages = signal<ChatMessage[]>([this.createMessage('bot', WELCOME_TEXT, false)]);
 
-   constructor(private readonly chatService: ChatService) {
-    // Effect para scroll automático cuando hay nuevos mensajes
+  /** Sugerencias que el catálogo sí puede responder. */
+  readonly quickQuestions = [
+    'Busco una chaqueta para hombre',
+    '¿Qué hoodies tienen?',
+    'Camisetas de mujer por menos de $40',
+    '¿Qué tallas tienen las camisetas de hombre?',
+  ];
+
+  private slowTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
     effect(() => {
-      if (this.messages().length > 0) {
-        this.scrollToBottom();
-      }
+      if (this.messages().length > 0) this.scrollToBottom();
     });
+    this.destroyRef.onDestroy(() => this.clearSlowTimer());
   }
 
   toggleChat() {
     this.isOpen.update((v) => !v);
   }
 
-
   async sendMessage() {
-    const message = this.userMessage().trim();
-    // Validación
-    if (!message) return;
-    if (this.isLoading()) return;
+    const message = this.userMessage().trim().slice(0, MAX_MESSAGE_LENGTH);
+    if (!message || this.isLoading()) return;
 
-    // 1. Agregar mensaje del usuario
-    this.messages.update((msgs) => [
-      ...msgs,
-      {
-        from: 'user',
-        text: message,
-        timestamp: new Date(),
-      },
-    ]);
+    // El historial se calcula ANTES de añadir la pregunta actual.
+    const history = this.buildHistory();
 
-    // 2. Limpiar input y activar loading
+    this.messages.update((msgs) => [...msgs, this.createMessage('user', message, true)]);
     this.userMessage.set('');
     this.isLoading.set(true);
+    this.isSlow.set(false);
     this.error.set(null);
-
-    // 3. Agregar indicador de "escribiendo..."
-    const typingMessageIndex = this.messages().length;
-    this.messages.update((msgs) => [
-      ...msgs,
-      {
-        from: 'bot',
-        text: '⏳ Buscando información...',
-        timestamp: new Date(),
-      },
-    ]);
+    this.slowTimer = setTimeout(() => this.isSlow.set(true), SLOW_RESPONSE_MS);
 
     try {
-      // 4. Llamar al servicio real de Gemini
-      const response = await firstValueFrom(this.chatService.askQuestion(message));
-      // 5. Reemplazar mensaje de "escribiendo..." con respuesta real
-      this.messages.update((msgs) => {
-        const newMessages = [...msgs];
-        newMessages[typingMessageIndex] = {
-          from: 'bot',
-          text: response.answer,
-          timestamp: new Date(response.timestamp),
-        };
-        return newMessages;
-      });
-
+      const response = await firstValueFrom(this.chatService.askQuestion(message, history));
+      this.messages.update((msgs) => [...msgs, this.createMessage('bot', response.answer, true)]);
     } catch (error: unknown) {
-      // Reemplazar mensaje de "escribiendo..." con error
-      this.messages.update((msgs) => {
-        const newMessages = [...msgs];
-        newMessages[typingMessageIndex] = {
-          from: 'bot',
-          text: '😕 Lo siento, hubo un error al procesar tu solicitud. Por favor intenta de nuevo.',
-          timestamp: new Date(),
-        };
-        return newMessages;
-      });
-
-      // Setear error para mostrar en la UI si es necesario
-      this.error.set(error instanceof Error && error.message ? error.message : 'Error desconocido');
+      const text = mapChatError(error);
+      this.error.set(text);
+      this.messages.update((msgs) => [...msgs, this.createMessage('bot', `😕 ${text}`, false)]);
     } finally {
-      // 7. Desactivar loading
+      this.clearSlowTimer();
+      this.isSlow.set(false);
       this.isLoading.set(false);
     }
   }
 
-  /**
-   * Limpia la conversación
-   */
   clearChat() {
-    this.messages.set([
-      {
-        from: 'bot',
-        text: '👋 ¡Hola! Soy el asistente de Teslo Shop. ¿En qué puedo ayudarte hoy?',
-        timestamp: new Date(),
-      },
-    ]);
+    this.messages.set([this.createMessage('bot', WELCOME_TEXT, false)]);
     this.error.set(null);
   }
 
-  /**
-   * Scroll automático al último mensaje
-   */
+  sendQuickQuestion(question: string) {
+    this.userMessage.set(question);
+    void this.sendMessage();
+  }
+
+  /** Últimos turnos de la conversación mapeados al contrato del backend. */
+  private buildHistory(): ChatHistoryTurn[] {
+    return this.messages()
+      .filter((m) => m.inHistory)
+      .slice(-MAX_HISTORY_TURNS)
+      .map((m) => ({ role: m.from === 'user' ? 'user' : 'model', text: m.text }));
+  }
+
+  private createMessage(from: 'user' | 'bot', text: string, inHistory: boolean): ChatMessage {
+    return {
+      from,
+      text,
+      blocks: from === 'bot' ? parseMarkdown(text) : [],
+      timestamp: new Date(),
+      inHistory,
+    };
+  }
+
+  private clearSlowTimer() {
+    if (this.slowTimer !== null) {
+      clearTimeout(this.slowTimer);
+      this.slowTimer = null;
+    }
+  }
+
   private scrollToBottom() {
     requestAnimationFrame(() => {
       const chatContainer = document.querySelector('.chat-messages');
-      if (chatContainer) {
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-      }
+      if (chatContainer) chatContainer.scrollTop = chatContainer.scrollHeight;
     });
   }
-
-  /**
-   * Sugerencias rápidas que el usuario puede clickear
-   */
-  quickQuestions = [
-    '¿Qué productos de hombre tienen disponible?',
-    '¿Cuál es el precio de las camisetas?',
-    '¿Tienen productos sostenibles?',
-    'Muéstrame los productos más vendidos',
-  ];
-
-  /**
-   * Envía una pregunta predefinida
-   */
-  sendQuickQuestion(question: string) {
-    this.userMessage.set(question);
-    this.sendMessage();
-  }
 }
-
