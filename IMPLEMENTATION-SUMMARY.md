@@ -1,5 +1,11 @@
 # 📋 Resumen de Implementación - Teslo Shop
 
+> **Nota de correccion (seguridad):** el `SanitizationInterceptor` (regex sobre `<>`, `javascript:`, `on*=`) y el `LoggingInterceptor`
+> fueron **eliminados**. Ese regex NO previene XSS: la defensa real es el escape automatico de plantillas de Angular
+> mas la validacion/sanitizacion en el backend. `InputSanitizer` solo se conserva para normalizar campos de pago.
+> Las menciones historicas a "prevencion de XSS por sanitizacion" mas abajo deben leerse con esta aclaracion.
+
+
 ## 🎯 Objetivo Cumplido: 95%
 
 ---
@@ -73,7 +79,7 @@
 
 #### Seguridad (95%)
 - ✅ Sanitización de inputs
-- ✅ Interceptor de sanitización
+- ❌ Interceptor de sanitización (eliminado)
 - ✅ Validación tipada
 - ✅ Enmascaramiento de datos
 - ✅ Guard mejorado

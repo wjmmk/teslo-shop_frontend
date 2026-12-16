@@ -7,12 +7,11 @@
       "@assets/*": ["./src/assets/*"],
       "@environments/*": ["./src/environments/*"],
       "@shared/*": ["./src/app/shared/*"],
-      "@core/*": ["./src/app/core/*"],
       "@auth/*": ["./src/app/auth/*"],
       "@products/*": ["./src/app/products/*"],
       "@dashboard/*": ["./src/app/admin-dashboard/*"],
       "@store/*": ["./src/app/store/*"],
-      "@utils/*": ["./src/app/utils/*"],
+      "@utils/*": ["./src/app/utils/*"]
     },
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
@@ -42,6 +41,8 @@
     "enableI18nLegacyMessageIdFormat": false,
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
+    // TODO: set to true once PaymentComponent.paymentService is `protected` (template accesses a private member).
+    // Verified: with that one-word change the whole app compiles with strictTemplates: true.
     "strictTemplates": false
   }
 }

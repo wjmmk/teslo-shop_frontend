@@ -1,5 +1,11 @@
 # 🏗️ Arquitectura Técnica - Teslo Shop Payment Module
 
+> **Nota de correccion (seguridad):** el `SanitizationInterceptor` (regex sobre `<>`, `javascript:`, `on*=`) y el `LoggingInterceptor`
+> fueron **eliminados**. Ese regex NO previene XSS: la defensa real es el escape automatico de plantillas de Angular
+> mas la validacion/sanitizacion en el backend. `InputSanitizer` solo se conserva para normalizar campos de pago.
+> Las menciones historicas a "prevencion de XSS por sanitizacion" mas abajo deben leerse con esta aclaracion.
+
+
 ## Documento de Diseño Técnico (TDD)
 **Autor:** @TechLead  
 **Fecha:** 2026-02-13  
@@ -231,7 +237,7 @@ return sum % 10 === 0;
 
 ### InputSanitizer (Utility Class)
 
-**Responsabilidad:** Prevención de XSS
+**Responsabilidad:** Normalización de campos de pago (NO es defensa XSS)
 
 **Patrón:** Static Utility Class
 

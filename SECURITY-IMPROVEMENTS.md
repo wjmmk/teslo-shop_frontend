@@ -13,33 +13,21 @@ Se han implementado mejoras críticas de seguridad siguiendo las mejores prácti
 
 ## 🛡️ Vulnerabilidades Corregidas
 
-### 1. ✅ XSS (Cross-Site Scripting) - OWASP A03:2021
+### 1. ⚠️ XSS (Cross-Site Scripting) - OWASP A03:2021
 
-**Problema Anterior:**
-- No existía sanitización de inputs del usuario
-- Riesgo de inyección de scripts maliciosos
+**Aclaración importante:** un regex que elimina `<>`, `javascript:` o `on*=` **NO previene XSS**
+(es una lista negra trivial de evadir y además corrompe datos legítimos). Por eso el
+interceptor de sanitización fue **eliminado**.
 
-**Solución Implementada:**
-- **Archivo:** `src/app/shared/utils/input-sanitizer.ts`
-- **Interceptor:** `src/app/shared/interceptors/sanitization.interceptor.ts`
-- Sanitización automática de todos los inputs
-- Remoción de caracteres peligrosos: `<>`, `javascript:`, event handlers
-- Interceptor HTTP que sanitiza todas las peticiones POST/PUT/PATCH
+**Defensa real (en capas):**
+- **Escape automático de plantillas de Angular:** toda interpolación (`{{ }}`) y binding se
+  escapa por defecto; no se usa `innerHTML`/`bypassSecurityTrust*` con datos de usuario.
+- **Validación y sanitización en el backend:** la fuente de verdad. El frontend nunca es una
+  frontera de seguridad.
+- **CSP (Content Security Policy)** en cabeceras del servidor (ver recomendaciones).
 
-**Código:**
-```typescript
-export class InputSanitizer {
-  static sanitizeString(input: string): string {
-    return input
-      .replace(/[<>]/g, '')
-      .replace(/javascript:/gi, '')
-      .replace(/on\w+=/gi, '')
-      .trim();
-  }
-}
-```
-
----
+`InputSanitizer` (`src/app/Utils/input-sanitizer.ts`) solo se conserva para normalizar los
+campos del formulario de pago (formato de tarjeta, enmascarado); no es una defensa contra XSS.
 
 ### 2. ✅ Validación de Tarjetas de Crédito - PCI DSS Compliance
 
@@ -147,7 +135,7 @@ if (!isAdmin) {
 - ✅ Carrito no vacío
 
 #### Seguridad
-- ✅ Sanitización de todos los inputs
+- ✅ Normalización/enmascaramiento de campos de pago (no es defensa XSS)
 - ✅ Enmascaramiento de datos sensibles
 - ✅ Badge de "Pago seguro SSL"
 - ✅ Prevención de doble submit
@@ -160,16 +148,15 @@ if (!isAdmin) {
 ┌─────────────────────────────────────────────────────────┐
 │                    Frontend Layer                        │
 ├─────────────────────────────────────────────────────────┤
-│  Input Sanitization → Form Validation → Card Validation │
+│  Template escaping → Form Validation → Card Validation │
 └────────────────────┬────────────────────────────────────┘
                      │
                      ▼
 ┌─────────────────────────────────────────────────────────┐
 │                 HTTP Interceptors                        │
 ├─────────────────────────────────────────────────────────┤
-│  1. Sanitization Interceptor (XSS Prevention)           │
-│  2. Logging Interceptor (Audit Trail)                   │
-│  3. Auth Interceptor (JWT Injection)                    │
+│  1. Auth Interceptor (JWT solo hacia nuestra API)       │
+│  2. Auth Error Interceptor (401 -> logout + login)      │
 └────────────────────┬────────────────────────────────────┘
                      │
                      ▼
@@ -186,13 +173,13 @@ if (!isAdmin) {
 |----------------|--------|------------|
 | A01:2021 – Broken Access Control | ✅ | IsAdminGuard mejorado con RBAC |
 | A02:2021 – Cryptographic Failures | ⚠️ | JWT en localStorage (considerar httpOnly cookies) |
-| A03:2021 – Injection (XSS) | ✅ | InputSanitizer + Interceptor |
+| A03:2021 – Injection (XSS) | ⚠️ | Escape de plantillas de Angular + validación en backend (el regex de sanitización fue eliminado) |
 | A04:2021 – Insecure Design | ✅ | Validación de tarjetas, estados tipados |
 | A05:2021 – Security Misconfiguration | ✅ | Interceptores configurados correctamente |
 | A06:2021 – Vulnerable Components | ✅ | Angular 19 + dependencias actualizadas |
 | A07:2021 – Authentication Failures | ✅ | Guard con validación dual |
 | A08:2021 – Software and Data Integrity | ✅ | Validación de inputs, algoritmo de Luhn |
-| A09:2021 – Logging Failures | ✅ | Logging interceptor + console.warn |
+| A09:2021 – Logging Failures | ⚠️ | Solo console.warn en el guard; sin auditoría centralizada |
 | A10:2021 – SSRF | N/A | No aplica (frontend) |
 
 ---
@@ -221,7 +208,7 @@ if (!isAdmin) {
 
 ### Pruebas Realizadas:
 - ✅ Validación de tarjetas con números inválidos
-- ✅ Intento de inyección XSS en inputs
+- ✅ Intento de inyección XSS en inputs (se renderiza escapado por Angular)
 - ✅ Acceso no autorizado a rutas de admin
 - ✅ Validación de fechas vencidas
 - ✅ CVV con longitud incorrecta

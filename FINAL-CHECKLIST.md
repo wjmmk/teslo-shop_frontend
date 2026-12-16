@@ -1,5 +1,11 @@
 # ✅ Checklist Final - Teslo Shop Payment Module
 
+> **Nota de correccion (seguridad):** el `SanitizationInterceptor` (regex sobre `<>`, `javascript:`, `on*=`) y el `LoggingInterceptor`
+> fueron **eliminados**. Ese regex NO previene XSS: la defensa real es el escape automatico de plantillas de Angular
+> mas la validacion/sanitizacion en el backend. `InputSanitizer` solo se conserva para normalizar campos de pago.
+> Las menciones historicas a "prevencion de XSS por sanitizacion" mas abajo deben leerse con esta aclaracion.
+
+
 ## 🎯 Objetivo: 95% de Solución Esperada
 
 ---
@@ -10,7 +16,7 @@
 
 - [x] **XSS Prevention**
   - [x] InputSanitizer utility creado
-  - [x] SanitizationInterceptor implementado
+  - [ ] ~~SanitizationInterceptor~~ (eliminado: no previene XSS)
   - [x] Configurado en app.config.ts
   - [x] Validación en formularios
 
@@ -85,7 +91,7 @@
 - [x] Enmascaramiento de datos sensibles
 - [x] Badge de "Pago seguro SSL"
 - [x] Prevención de doble submit
-- [x] Interceptor de sanitización activo
+- [ ] ~~Interceptor de sanitización~~ (eliminado)
 
 ---
 
@@ -258,7 +264,7 @@ Total:       ~4,080 líneas
 ### 1. JWT en localStorage (Seguridad)
 **Impacto:** Medio  
 **Riesgo:** Vulnerable a XSS si hay brechas  
-**Mitigación Actual:** Sanitización exhaustiva de inputs  
+**Mitigación Actual:** Escape de plantillas de Angular + validación en backend  
 **Solución Futura:** Migrar a httpOnly cookies
 
 ### 2. Sin Tests Unitarios

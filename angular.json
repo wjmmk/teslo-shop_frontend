@@ -25,6 +25,9 @@
               "src/assets"
             ],
             "styles": [
+              "node_modules/swiper/swiper.css",
+              "node_modules/swiper/modules/navigation.css",
+              "node_modules/swiper/modules/pagination.css",
               "src/styles.css"
             ],
             "scripts": []
@@ -80,6 +83,7 @@
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
+            "karmaConfig": "karma.conf.js",
             "polyfills": [
               "zone.js",
               "zone.js/testing"
@@ -90,6 +94,9 @@
               "src/assets"
             ],
             "styles": [
+              "node_modules/swiper/swiper.css",
+              "node_modules/swiper/modules/navigation.css",
+              "node_modules/swiper/modules/pagination.css",
               "src/styles.css"
             ],
             "scripts": []
