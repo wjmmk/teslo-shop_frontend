@@ -1,7 +1,9 @@
 <!-- BURBUJA FLOTANTE -->
 <button
+  #bubble
   type="button"
   aria-label="Abrir asistente de chat"
+  aria-haspopup="dialog"
   [attr.aria-expanded]="isOpen()"
   class="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:bottom-8 sm:right-8 z-50 bg-primary text-white w-14 h-14 rounded-2xl cursor-pointer shadow-[0_0_20px_rgba(99,102,241,0.5)] hover:shadow-[0_0_30px_rgba(99,102,241,0.8)] transition-all duration-300 flex items-center justify-center group border border-white/20 active:scale-90"
   [class.hidden]="productsCartService.isCartOpen()"
@@ -14,33 +16,40 @@
 
 <!-- PANEL DEL CHAT -->
 @if (isOpen()) {
-<div class="fixed inset-0 h-dvh w-full sm:inset-auto sm:bottom-24 sm:right-8 sm:w-[350px] sm:h-[min(500px,calc(100dvh-6rem))] z-50 bg-neutral/80 backdrop-blur-xl sm:rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex flex-col border border-white/10 overflow-hidden animate-in fade-in slide-in-from-bottom-10 duration-300">
+<div #panel role="dialog" aria-modal="true" aria-labelledby="chat-title" (keydown)="onPanelKeydown($event)" class="fixed inset-0 h-dvh w-full sm:inset-auto sm:bottom-24 sm:right-8 sm:w-[350px] sm:h-[min(500px,calc(100dvh-6rem))] z-50 bg-neutral/80 backdrop-blur-xl sm:rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex flex-col border border-white/10 overflow-hidden animate-in fade-in slide-in-from-bottom-10 duration-300">
   
   <!-- Header -->
   <div class="bg-gradient-to-r from-primary to-secondary px-6 py-4 flex justify-between items-center relative overflow-hidden">
     <div class="absolute inset-0 bg-white/10 opacity-20 pointer-events-none"></div>
     <div class="flex items-center gap-3 relative z-10">
       <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-        <span class="text-lg">🤖</span>
+        <span class="text-lg" aria-hidden="true">🤖</span>
       </div>
       <div>
-        <h3 class="font-bold text-white text-sm">Teslo Assistant</h3>
+        <h3 id="chat-title" class="font-bold text-white text-sm">Teslo Assistant</h3>
         <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+          <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse" aria-hidden="true"></span>
           <span class="text-xs text-white/70 uppercase tracking-widest font-bold">Online</span>
         </div>
       </div>
     </div>
-    <button type="button" aria-label="Cerrar chat" (click)="toggleChat()" class="text-white/80 hover:text-white transition-colors p-2 -m-2 min-w-10 min-h-10 flex items-center justify-center relative z-10">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-      </svg>
-    </button>
+    <div class="flex items-center gap-1 relative z-10">
+      <button type="button" aria-label="Nueva conversación" title="Nueva conversación" (click)="clearChat()" class="text-white/80 hover:text-white transition-colors p-2 min-w-10 min-h-10 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+        </svg>
+      </button>
+      <button type="button" aria-label="Cerrar chat" (click)="close()" class="text-white/80 hover:text-white transition-colors p-2 min-w-10 min-h-10 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- Mensajes -->
-  <div class="flex-1 overflow-y-auto p-6 space-y-4 bg-transparent custom-scrollbar chat-messages">
-    @for (msg of messages(); track $index) {
+  <div #messagesEl role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación con el asistente" class="flex-1 overflow-y-auto p-6 space-y-4 bg-transparent custom-scrollbar chat-messages">
+    @for (msg of messages(); track msg.id) {
     <div class="flex flex-col" [ngClass]="{'items-end': msg.from === 'user', 'items-start': msg.from === 'bot'}">
       <div class="max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed break-words"
            [ngClass]="{
@@ -86,14 +95,23 @@
           }
         }
       </div>
-      <span class="text-xs text-gray-500 mt-1 px-1">{{ msg.from === 'user' ? 'Tú' : 'Asistente' }}</span>
+      <span class="text-xs text-gray-400 mt-1 px-1">{{ msg.from === 'user' ? 'Tú' : 'Asistente' }}</span>
+    </div>
+    }
+
+    @if (canRetry()) {
+    <div class="flex">
+      <button type="button" (click)="retry()"
+        class="text-xs px-3 py-2 rounded-full border border-amber-300/40 bg-amber-300/10 text-amber-200 hover:bg-amber-300/20 transition-colors">
+        Reintentar
+      </button>
     </div>
     }
 
     @if (isLoading()) {
     <div class="flex flex-col items-start" role="status" aria-live="polite">
       <div class="max-w-[85%] px-4 py-3 rounded-2xl rounded-tl-none text-sm bg-white/10 text-gray-200 border border-white/5">
-        ⏳ Buscando información...
+        <span aria-hidden="true">⏳</span> Buscando información...
       </div>
       @if (isSlow()) {
         <span class="text-xs text-amber-300 mt-1 px-1">
@@ -119,13 +137,13 @@
   <!-- Input Area -->
   <div class="p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4 bg-black/20 border-t border-white/5">
     <div class="relative flex items-center gap-2">
-      <input type="text" name="assistant" id="chat" aria-label="Escribe tu mensaje"
-        class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-base sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-md"
-        placeholder="Escribe algo increíble..."
+      <input #chatInput type="text" name="assistant" id="chat" aria-label="Escribe tu mensaje" autocomplete="off"
+        class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-base sm:text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-md"
+        placeholder="Pregunta por productos, tallas o precios"
         [maxlength]="maxLength"
         [ngModel]="userMessage()"
         (ngModelChange)="userMessage.set($event)"
-        (keyup.enter)="sendMessage()" />
+        (keydown.enter)="onEnter($event)" />
       
       <button 
         type="button"
@@ -139,7 +157,7 @@
         </svg>
       </button>
     </div>
-    <div class="mt-1 text-right text-xs text-gray-500" aria-live="off">
+    <div class="mt-1 text-right text-xs text-gray-400" aria-live="off">
       {{ userMessage().length }}/{{ maxLength }}
     </div>
   </div>

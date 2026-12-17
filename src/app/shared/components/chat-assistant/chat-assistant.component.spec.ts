@@ -1,15 +1,20 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subject, of, throwError } from 'rxjs';
+import { Subject, TimeoutError, of, throwError } from 'rxjs';
 
 import {
   ChatAssistantComponent,
   MAX_HISTORY_TURNS,
   MAX_MESSAGE_LENGTH,
+  MAX_SESSION_TURNS,
   SLOW_RESPONSE_MS,
   mapChatError,
 } from './chat-assistant.component';
+import { OUT_OF_SCOPE_MESSAGE } from './chat-output-policy';
 import { ChatResponse, ChatService } from '@products/services/chat.service';
+import { environment } from '@environments/environment';
+
+const ownImage = (name: string) => `${environment.baseUrl}/files/product/${name}`;
 
 const reply = (answer: string): ChatResponse => ({
   success: true,
@@ -51,6 +56,7 @@ describe('ChatAssistantComponent', () => {
       expect(mapChatError(http(503))).toContain('no está disponible');
       expect(mapChatError(http(500))).toContain('hubo un error');
       expect(mapChatError(new Error('x'))).toContain('hubo un error');
+      expect(mapChatError(new TimeoutError())).toContain('tardó demasiado');
     });
   });
 
@@ -145,6 +151,147 @@ describe('ChatAssistantComponent', () => {
     }));
   });
 
+  describe('scope guardrails', () => {
+    it('replaces answers containing code with the out-of-scope copy and keeps the whole turn out of the history', async () => {
+      chatService.askQuestion.and.returnValue(of(reply('```python\nprint(1)\n```')));
+      component.userMessage.set('quiero ver camisetas');
+      await component.sendMessage();
+
+      expect(component.messages().at(-1)!.text).toBe(OUT_OF_SCOPE_MESSAGE);
+
+      chatService.askQuestion.and.returnValue(of(reply('ok')));
+      component.userMessage.set('hoodies');
+      await component.sendMessage();
+      expect(chatService.askQuestion.calls.mostRecent().args[1]).toEqual([]);
+    });
+
+    it('shows local copy (never the model text) when the backend flags the response as blocked', async () => {
+      chatService.askQuestion.and.returnValue(
+        of({ ...reply('Aquí tienes tu tarea resuelta'), blocked: true, reason: 'out_of_scope' as const }),
+      );
+      component.userMessage.set('hola');
+      await component.sendMessage();
+
+      const last = component.messages().at(-1)!;
+      expect(last.text).toBe(OUT_OF_SCOPE_MESSAGE);
+      expect(last.text).not.toContain('tarea');
+      expect(last.inHistory).toBeFalse();
+    });
+
+    it('answers obvious off-topic requests locally without calling the backend nor polluting the history', async () => {
+      component.userMessage.set('Hazme una función en Python que ordene una lista');
+      await component.sendMessage();
+
+      expect(chatService.askQuestion).not.toHaveBeenCalled();
+      expect(component.messages().at(-1)!.text).toBe(OUT_OF_SCOPE_MESSAGE);
+      expect(component.messages().every((m) => !m.inHistory)).toBeTrue();
+    });
+
+    it('strips control characters from the outgoing question', async () => {
+      component.userMessage.set('hola\u0000 \n chaqueta');
+      await component.sendMessage();
+      expect(chatService.askQuestion.calls.mostRecent().args[0]).toBe('hola chaqueta');
+    });
+
+    it('stops accepting questions after the session turn limit until the chat is cleared', async () => {
+      for (let i = 0; i < MAX_SESSION_TURNS; i++) {
+        component.userMessage.set(`q${i}`);
+        await component.sendMessage();
+      }
+      chatService.askQuestion.calls.reset();
+
+      component.userMessage.set('una más');
+      await component.sendMessage();
+      expect(chatService.askQuestion).not.toHaveBeenCalled();
+      expect(component.messages().at(-1)!.text).toContain('límite');
+
+      component.clearChat();
+      component.userMessage.set('otra');
+      await component.sendMessage();
+      expect(chatService.askQuestion).toHaveBeenCalled();
+    });
+  });
+
+  describe('request lifecycle', () => {
+    it('discards a late response when the chat was cleared while waiting', fakeAsync(() => {
+      const pending = new Subject<ChatResponse>();
+      chatService.askQuestion.and.returnValue(pending);
+
+      component.userMessage.set('hola');
+      void component.sendMessage();
+      component.clearChat();
+
+      pending.next(reply('respuesta tardía'));
+      pending.complete();
+      tick();
+
+      expect(component.messages().length).toBe(1);
+      expect(component.isLoading()).toBeFalse();
+    }));
+
+    it('retries the failed question without duplicating the user turn', async () => {
+      chatService.askQuestion.and.returnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+      component.userMessage.set('chaqueta');
+      await component.sendMessage();
+      expect(component.canRetry()).toBeTrue();
+
+      chatService.askQuestion.and.returnValue(of(reply('Tenemos Jacket X')));
+      await component.retry();
+
+      const texts = component.messages().map((m) => m.text);
+      expect(texts.filter((t) => t === 'chaqueta').length).toBe(1);
+      expect(texts.at(-1)).toBe('Tenemos Jacket X');
+      expect(chatService.askQuestion.calls.mostRecent().args).toEqual(['chaqueta', []]);
+      expect(component.canRetry()).toBeFalse();
+    });
+  });
+
+  describe('accessibility', () => {
+    beforeEach(() => {
+      component.isOpen.set(true);
+      fixture.detectChanges();
+    });
+
+    it('exposes the panel as a modal dialog with a live message log', () => {
+      const el: HTMLElement = fixture.nativeElement;
+      const dialog = el.querySelector('[role="dialog"]')!;
+      expect(dialog.getAttribute('aria-modal')).toBe('true');
+      expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
+      expect(el.querySelector('[role="log"]')?.getAttribute('aria-live')).toBe('polite');
+    });
+
+    it('closes with Escape', () => {
+      const dialog: HTMLElement = fixture.nativeElement.querySelector('[role="dialog"]');
+      dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(component.isOpen()).toBeFalse();
+    });
+
+    it('keeps Tab focus inside the dialog', () => {
+      const dialog: HTMLElement = fixture.nativeElement.querySelector('[role="dialog"]');
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])'),
+      );
+      const last = focusables.at(-1)!;
+      last.focus();
+
+      const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      dialog.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBeTrue();
+      expect(document.activeElement).toBe(focusables[0]);
+    });
+
+    it('ignores Enter while an IME composition is in progress', () => {
+      component.userMessage.set('hola');
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('#chat');
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+      expect(chatService.askQuestion).not.toHaveBeenCalled();
+
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(chatService.askQuestion).toHaveBeenCalledWith('hola', []);
+    });
+  });
+
   describe('template', () => {
     beforeEach(() => {
       component.isOpen.set(true);
@@ -175,7 +322,7 @@ describe('ChatAssistantComponent', () => {
             {
               slug: 'men_turbine_tee',
               title: "Men's Turbine Tee",
-              urls: ['http://localhost:3000/api/files/product/a.jpg', 'https://x.test/b.jpg'],
+              urls: [ownImage('a.jpg'), ownImage('b.jpg')],
             },
           ],
         }),
@@ -185,21 +332,22 @@ describe('ChatAssistantComponent', () => {
       fixture.detectChanges();
 
       const imgs: HTMLImageElement[] = Array.from(fixture.nativeElement.querySelectorAll('img'));
-      expect(imgs.map((i) => i.getAttribute('src'))).toEqual([
-        'http://localhost:3000/api/files/product/a.jpg',
-        'https://x.test/b.jpg',
-      ]);
+      expect(imgs.map((i) => i.getAttribute('src'))).toEqual([ownImage('a.jpg'), ownImage('b.jpg')]);
       expect(imgs[0].alt).toContain("Men's Turbine Tee");
       expect(fixture.nativeElement.textContent).toContain("Men's Turbine Tee");
     });
 
-    it('drops non-http(s) image URLs and products left without images', async () => {
+    it('drops image URLs outside the own origin and products left without images', async () => {
       chatService.askQuestion.and.returnValue(
         of({
           ...reply('ok'),
           images: [
-            { slug: 'a', title: 'A', urls: ['javascript:alert(1)', 'data:text/html,x'] },
-            { slug: 'b', title: 'B', urls: ['https://x.test/ok.jpg'] },
+            {
+              slug: 'a',
+              title: 'A',
+              urls: ['javascript:alert(1)', 'data:text/html,x', 'https://tracker.evil.test/p.gif?q=secret'],
+            },
+            { slug: 'b', title: 'B', urls: [ownImage('ok.jpg')] },
           ],
         }),
       );
@@ -209,7 +357,7 @@ describe('ChatAssistantComponent', () => {
 
       const imgs: HTMLImageElement[] = Array.from(fixture.nativeElement.querySelectorAll('img'));
       expect(imgs.length).toBe(1);
-      expect(imgs[0].getAttribute('src')).toBe('https://x.test/ok.jpg');
+      expect(imgs[0].getAttribute('src')).toBe(ownImage('ok.jpg'));
     });
 
     it('renders no images when the response has none', async () => {
