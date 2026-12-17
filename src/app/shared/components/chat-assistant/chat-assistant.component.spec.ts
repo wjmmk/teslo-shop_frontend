@@ -360,6 +360,64 @@ describe('ChatAssistantComponent', () => {
       expect(imgs[0].getAttribute('src')).toBe(ownImage('ok.jpg'));
     });
 
+    it('rewrites catalogue image URLs served from the backend host onto the public baseUrl', async () => {
+      chatService.askQuestion.and.returnValue(
+        of({
+          ...reply('ok'),
+          images: [
+            {
+              slug: 'a',
+              title: 'A',
+              urls: [
+                'https://nest-teslo-shop-4ifl.onrender.com/api/files/product/render.jpg',
+                'http://internal-host:3000/api/files/product/http.png',
+                'bare-name.webp',
+                '/api/files/product/relative.jpg',
+              ],
+            },
+          ],
+        }),
+      );
+      component.userMessage.set('fotos');
+      await component.sendMessage();
+      fixture.detectChanges();
+
+      const imgs: HTMLImageElement[] = Array.from(fixture.nativeElement.querySelectorAll('img'));
+      expect(imgs.map((i) => i.getAttribute('src'))).toEqual([
+        ownImage('render.jpg'),
+        ownImage('http.png'),
+        ownImage('bare-name.webp'),
+        ownImage('relative.jpg'),
+      ]);
+    });
+
+    it('drops URLs that are not catalogue images even if they mimic the path', async () => {
+      chatService.askQuestion.and.returnValue(
+        of({
+          ...reply('ok'),
+          images: [
+            {
+              slug: 'a',
+              title: 'A',
+              urls: [
+                'https://evil.test/api/files/product/../../secret.jpg',
+                'https://evil.test/other/path/pixel.gif',
+                'https://evil.test/api/files/product/x.html',
+                'https://evil.test/api/files/product/a.jpg?token=secret',
+                'javascript:alert(1)',
+                '',
+              ],
+            },
+          ],
+        }),
+      );
+      component.userMessage.set('fotos');
+      await component.sendMessage();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelectorAll('img').length).toBe(0);
+    });
+
     it('renders no images when the response has none', async () => {
       component.userMessage.set('hola');
       await component.sendMessage();

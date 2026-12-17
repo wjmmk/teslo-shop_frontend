@@ -49,30 +49,47 @@ interface ChatMessage {
   isError?: boolean;
 }
 
-function originOf(url: string): string | null {
+const IMAGE_FILE = '[\\w.-]+\\.(?:jpe?g|png|webp|gif|avif)';
+const BARE_IMAGE_NAME = new RegExp(`^${IMAGE_FILE}$`, 'i');
+const CATALOGUE_IMAGE_PATH = new RegExp(`^(?:/api)?/files/product/(${IMAGE_FILE})$`, 'i');
+const PARSE_BASE = 'http://parse-base.invalid';
+
+/**
+ * Devuelve la URL pública de una imagen del catálogo, o `null` si la URL no lo es.
+ *
+ * El backend arma las URLs con SU host (en producción el de Render, detrás del proxy de
+ * Netlify), que no coincide con `environment.baseUrl`. Por eso NO se confía en el host:
+ * solo se extrae el nombre de archivo y se reconstruye sobre `baseUrl`, igual que
+ * `ProductImagePipe`. Una URL de tracking inyectada vía prompt no pasa porque su ruta
+ * no es `/files/product/<imagen>`.
+ */
+function toOwnImageUrl(raw: string): string | null {
+  if (BARE_IMAGE_NAME.test(raw)) {
+    return `${environment.baseUrl}/files/product/${raw}`;
+  }
+  let url: URL;
   try {
-    return new URL(url).origin;
+    url = new URL(raw, PARSE_BASE);
   } catch {
     return null;
   }
-}
-
-/** Las imágenes del catálogo solo se sirven desde nuestra propia API. */
-const ALLOWED_IMAGE_ORIGINS = [originOf(environment.baseUrl)].filter((o): o is string => o !== null);
-
-function isAllowedImageUrl(url: string): boolean {
-  const origin = originOf(url);
-  return origin !== null && ALLOWED_IMAGE_ORIGINS.includes(origin);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  if (url.search || url.hash) return null;
+  const name = CATALOGUE_IMAGE_PATH.exec(url.pathname)?.[1];
+  return name ? `${environment.baseUrl}/files/product/${name}` : null;
 }
 
 /**
- * Defensa en profundidad: aunque Angular sanea [src], solo aceptamos imágenes de nuestro
- * origen (una inyección de prompt podría emitir URLs de tracking) y descartamos productos
- * que se queden sin ninguna imagen válida.
+ * Defensa en profundidad: aunque Angular sanea [src], solo emitimos imágenes de nuestro
+ * catálogo (reescritas sobre `baseUrl`) y descartamos productos que se queden sin ninguna
+ * imagen válida.
  */
 export function sanitizeProductImages(images: ChatProductImages[] | undefined): ChatProductImages[] {
   return (images ?? [])
-    .map((product) => ({ ...product, urls: product.urls.filter(isAllowedImageUrl) }))
+    .map((product) => ({
+      ...product,
+      urls: [...new Set(product.urls.map(toOwnImageUrl).filter((u): u is string => u !== null))],
+    }))
     .filter((product) => product.urls.length > 0);
 }
 
