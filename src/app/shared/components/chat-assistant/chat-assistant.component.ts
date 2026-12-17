@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { ChatHistoryTurn, ChatService } from '@products/services/chat.service';
+import { ChatHistoryTurn, ChatProductImages, ChatService } from '@products/services/chat.service';
 import { ProductsCartService } from '@products/services/products-cart.service';
 import { MarkdownBlock, parseMarkdown } from './chat-markdown';
 
@@ -18,9 +18,20 @@ interface ChatMessage {
   from: 'user' | 'bot';
   text: string;
   blocks: MarkdownBlock[];
+  images: ChatProductImages[];
   timestamp: Date;
   /** Solo los mensajes reales de la conversación viajan como historial. */
   inHistory: boolean;
+}
+
+/**
+ * Defensa en profundidad: aunque Angular sanea [src], solo aceptamos http(s) y
+ * descartamos productos que se queden sin ninguna imagen válida.
+ */
+export function sanitizeProductImages(images: ChatProductImages[] | undefined): ChatProductImages[] {
+  return (images ?? [])
+    .map((product) => ({ ...product, urls: product.urls.filter((url) => /^https?:\/\//i.test(url)) }))
+    .filter((product) => product.urls.length > 0);
 }
 
 /** Traduce un error HTTP a un mensaje comprensible para el usuario. */
@@ -97,7 +108,10 @@ export class ChatAssistantComponent {
 
     try {
       const response = await firstValueFrom(this.chatService.askQuestion(message, history));
-      this.messages.update((msgs) => [...msgs, this.createMessage('bot', response.answer, true)]);
+      this.messages.update((msgs) => [
+        ...msgs,
+        this.createMessage('bot', response.answer, true, sanitizeProductImages(response.images)),
+      ]);
     } catch (error: unknown) {
       const text = mapChatError(error);
       this.error.set(text);
@@ -127,11 +141,17 @@ export class ChatAssistantComponent {
       .map((m) => ({ role: m.from === 'user' ? 'user' : 'model', text: m.text }));
   }
 
-  private createMessage(from: 'user' | 'bot', text: string, inHistory: boolean): ChatMessage {
+  private createMessage(
+    from: 'user' | 'bot',
+    text: string,
+    inHistory: boolean,
+    images: ChatProductImages[] = [],
+  ): ChatMessage {
     return {
       from,
       text,
       blocks: from === 'bot' ? parseMarkdown(text) : [],
+      images,
       timestamp: new Date(),
       inHistory,
     };

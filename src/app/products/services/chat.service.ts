@@ -11,10 +11,19 @@ export interface ChatHistoryTurn {
   text: string;
 }
 
+/** Imágenes de un producto devueltas por la herramienta get_product_images del backend. */
+export interface ChatProductImages {
+  slug: string;
+  title: string;
+  urls: string[];
+}
+
 export interface ChatResponse {
   success: boolean;
   question: string;
   answer: string;
+  /** Solo presente cuando el asistente consultó imágenes de producto. */
+  images?: ChatProductImages[];
   timestamp: string | Date;
 }
 

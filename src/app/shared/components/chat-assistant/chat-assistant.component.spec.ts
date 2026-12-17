@@ -167,6 +167,58 @@ describe('ChatAssistantComponent', () => {
       expect(chatService.askQuestion).toHaveBeenCalledWith('Busco una chaqueta para hombre', []);
     });
 
+    it('renders product images returned by the API inside the bot bubble', async () => {
+      chatService.askQuestion.and.returnValue(
+        of({
+          ...reply('Te muestro las imágenes.'),
+          images: [
+            {
+              slug: 'men_turbine_tee',
+              title: "Men's Turbine Tee",
+              urls: ['http://localhost:3000/api/files/product/a.jpg', 'https://x.test/b.jpg'],
+            },
+          ],
+        }),
+      );
+      component.userMessage.set('muéstrame fotos');
+      await component.sendMessage();
+      fixture.detectChanges();
+
+      const imgs: HTMLImageElement[] = Array.from(fixture.nativeElement.querySelectorAll('img'));
+      expect(imgs.map((i) => i.getAttribute('src'))).toEqual([
+        'http://localhost:3000/api/files/product/a.jpg',
+        'https://x.test/b.jpg',
+      ]);
+      expect(imgs[0].alt).toContain("Men's Turbine Tee");
+      expect(fixture.nativeElement.textContent).toContain("Men's Turbine Tee");
+    });
+
+    it('drops non-http(s) image URLs and products left without images', async () => {
+      chatService.askQuestion.and.returnValue(
+        of({
+          ...reply('ok'),
+          images: [
+            { slug: 'a', title: 'A', urls: ['javascript:alert(1)', 'data:text/html,x'] },
+            { slug: 'b', title: 'B', urls: ['https://x.test/ok.jpg'] },
+          ],
+        }),
+      );
+      component.userMessage.set('fotos');
+      await component.sendMessage();
+      fixture.detectChanges();
+
+      const imgs: HTMLImageElement[] = Array.from(fixture.nativeElement.querySelectorAll('img'));
+      expect(imgs.length).toBe(1);
+      expect(imgs[0].getAttribute('src')).toBe('https://x.test/ok.jpg');
+    });
+
+    it('renders no images when the response has none', async () => {
+      component.userMessage.set('hola');
+      await component.sendMessage();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('img').length).toBe(0);
+    });
+
     it('renders bot markdown as text nodes without injecting HTML', async () => {
       chatService.askQuestion.and.returnValue(
         of(reply('Hola **mundo**\n- uno\n- <b>dos</b>')),
