@@ -12,11 +12,13 @@
   transition: all 0.3s ease;
 }
 
-/* Animación del botón de pago */
-.btn-primary:not(:disabled):hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(34, 211, 238, 0.3);
-  transition: all 0.3s ease;
+/* Animación del botón de pago (solo en dispositivos con hover real) */
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(34, 211, 238, 0.3);
+    transition: all 0.3s ease;
+  }
 }
 
 /* Estilo para tarjetas de producto en el resumen */
@@ -24,8 +26,10 @@
   transition: transform 0.2s ease;
 }
 
-.card-body > div > div:hover {
-  transform: scale(1.02);
+@media (hover: hover) {
+  .card-body > div > div:hover {
+    transform: scale(1.02);
+  }
 }
 
 /* Animación del spinner de carga */

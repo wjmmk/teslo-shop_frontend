@@ -47,7 +47,6 @@ register();
     }
 
     swiper-slide {
-      width: 308px;
       height: auto;
       transition: transform 0.5s ease;
       overflow: visible;

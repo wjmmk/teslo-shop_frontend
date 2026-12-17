@@ -1,7 +1,7 @@
 <h1 class="text-2xl font-bold">{{ product().title }}</h1>
 <div class="divider"></div>
 
-<form [formGroup]="productForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4" (ngSubmit)="onSubmit()">
+<form [formGroup]="productForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4 pb-20 sm:pb-0" (ngSubmit)="onSubmit()">
   <!-- Datos generales -->
   <div class="flex flex-col gap-2">
     <h2 class="text-2xl font-bold h-12">Datos generales</h2>
@@ -59,32 +59,32 @@
     <input type="text" placeholder="Tags" class="input input-bordered w-full" formControlName="tags" />
 
     <!-- Botones para el género -->
-    <div class="grid grid-cols-4 gap-2">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
       <!-- <button class="btn btn-sm btn-outline">Masculino</button> -->
       <button
         type="button"
-        class="btn btn-sm"
+        class="btn btn-sm max-sm:h-11 max-sm:min-h-11"
         [class.btn-primary]="productForm.value.gender === 'men'"
         (click)="productForm.patchValue({ gender: 'men'})"
       >Masculino</button>
 
       <button
         type="button"
-        class="btn btn-sm"
+        class="btn btn-sm max-sm:h-11 max-sm:min-h-11"
         [class.btn-accent]="productForm.value.gender === 'women'"
         (click)="productForm.patchValue({ gender: 'women'})"
       >Femenino</button>
 
       <button
         type="button"
-        class="btn btn-sm"
+        class="btn btn-sm max-sm:h-11 max-sm:min-h-11"
         [class.btn-warning]="productForm.value.gender === 'kid'"
         (click)="productForm.patchValue({ gender: 'kid'})"
       >Kid</button>
 
       <button
         type="button"
-        class="btn btn-sm"
+        class="btn btn-sm max-sm:h-11 max-sm:min-h-11"
         [class.btn-secondary]="productForm.value.gender === 'unisex'"
         (click)="productForm.patchValue({ gender: 'unisex'})"
       >Unisex</button>
@@ -97,10 +97,10 @@
     </select> -->
 
     <!-- Sizes -->
-    <div class="grid grid-cols-6 gap-2">
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
       @for (size of sizes; track size) {
         <button
-          class="btn btn-sm"
+          class="btn btn-sm max-sm:h-11 max-sm:min-h-11"
           type="button"
           (click)="onSizeClicked(size)"
           [class.btn-secondary]="productForm.value.sizes?.includes(size)"
@@ -111,12 +111,14 @@
 
   <!-- Imágenes -->
   <div class="flex flex-col gap-2">
-    <div class="flex justify-end h-12">
-      <button class="btn btn-secondary" type="submit">
+    <div class="flex justify-end sm:h-12">
+      <div class="max-sm:fixed max-sm:bottom-0 max-sm:inset-x-0 max-sm:z-20 max-sm:p-3 max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-sm:bg-slate-900/90 max-sm:backdrop-blur max-sm:w-full sm:w-auto flex justify-end">
+      <button class="btn btn-secondary max-sm:w-full" type="submit">
         <!-- <span class="loading loading-spinner loading-sm"></span> -->
 
         Guardar
       </button>
+      </div>
     </div>
 
     @defer (on viewport) {
@@ -144,7 +146,7 @@
 </form>
 
 @if (wasSaved()) {
-  <div class="alert alert-success bg-emerald-400 flex fixed bottom-4 right-4 w-80 animate-fadeIn shadow-lg mt-4">
+  <div class="alert alert-success bg-emerald-400 flex fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] w-auto sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-80 z-30 animate-fadeIn shadow-lg mt-4">
     <span class="text-violet-800">Datos actualizados correctamente!!!</span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4">
       <path fill-rule="evenodd" d="M10.5 3.75a6 6 0 0 0-5.98 6.496A5.25 5.25 0 0 0 6.75 20.25H18a4.5 4.5 0 0 0 2.206-8.423 3.75 3.75 0 0 0-4.133-4.303A6.001 6.001 0 0 0 10.5 3.75Zm2.03 5.47a.75.75 0 0 0-1.06 0l-3 3a.75.75 0 1 0 1.06 1.06l1.72-1.72v4.94a.75.75 0 0 0 1.5 0v-4.94l1.72 1.72a.75.75 0 1 0 1.06-1.06l-3-3Z" clip-rule="evenodd" />

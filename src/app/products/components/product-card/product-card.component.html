@@ -8,7 +8,7 @@
       {{product().title | customTranslate }}
     </h2>
     <p>{{ product().description | slice: 0:50 }} ...</p>
-    <div class="flex card-actions justify-between items-center">
+    <div class="flex flex-wrap gap-2 card-actions justify-between items-center">
       <!-- Componente de visualización de estrellas con @for y @if (Angular 19) -->
         <div class="flex items-center gap-1">
           @for (star of logArray; track star) {
@@ -32,7 +32,7 @@
 
       <!-- <button class="btn btn-primary hover:bg-violet-500">Buy Now</button> -->
       <a [routerLink]="['/product', product().slug]"
-        class="text-2xl font-black text-amber-300 hover:text-amber-200 transition-all duration-300 font-montserrat tracking-tighter hover:scale-105 drop-shadow-[0_0_8px_rgba(251,191,36,0.4)]">
+        class="text-xl sm:text-2xl font-black text-amber-300 hover:text-amber-200 transition-all duration-300 font-montserrat tracking-tighter hover:scale-105 drop-shadow-[0_0_8px_rgba(251,191,36,0.4)]">
         {{ product().price | currency:'USD':'symbol':'1.2-2' }}
       </a>
     </div>

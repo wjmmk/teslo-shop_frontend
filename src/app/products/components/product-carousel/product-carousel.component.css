@@ -63,7 +63,23 @@
 
 /* Media Queries para refinamiento adicional */
 @media (max-width: 767px) {
+  .swiper {
+    height: auto;
+    aspect-ratio: 1 / 1; /* Alto proporcional al ancho en móvil en lugar de 500px fijos */
+  }
+
   .swiper-button-next, .swiper-button-prev {
     display: none; /* Oculta los botones en dispositivos pequeños para más espacio */
+  }
+
+  /* Los bullets los crea Swiper en runtime (sin atributo de encapsulación) */
+  :host ::ng-deep .swiper-pagination-bullet {
+    width: 10px;
+    height: 10px;
+  }
+
+  :host ::ng-deep .swiper-pagination-bullet-active {
+    width: 12px;
+    height: 12px;
   }
 }

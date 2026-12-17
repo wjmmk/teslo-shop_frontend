@@ -1,9 +1,9 @@
 <div class="overflow-x-auto">
-  <table class="table">
+  <table class="table table-sm md:table-md">
     <!-- head -->
     <thead>
       <tr>
-        <th>
+        <th class="hidden sm:table-cell">
           <label>
             <input type="checkbox" class="checkbox" />
           </label>
@@ -19,7 +19,7 @@
 
       @for (product of products(); track product.id) {
         <tr>
-        <th>
+        <th class="hidden sm:table-cell">
           <label>
             <input type="checkbox" class="checkbox" />
           </label>
@@ -61,7 +61,7 @@
           }
         </td>
         <th>
-          <a [routerLink]="['/admin/products', product.id]" class="btn btn-ghost text-accent btn-xs"> Detalles</a>
+          <a [routerLink]="['/admin/products', product.id]" class="btn btn-ghost text-accent btn-sm md:btn-xs"> Detalles</a>
         </th>
       </tr>
       }

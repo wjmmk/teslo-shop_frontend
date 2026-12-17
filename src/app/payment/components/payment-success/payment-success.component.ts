@@ -6,7 +6,7 @@ import { ProductsCartService } from '@products/services/products-cart.service';
   selector: 'app-payment-success',
   imports: [RouterLink],
   template: `
-    <div class="min-h-screen flex items-center justify-center px-4">
+    <div class="min-h-dvh flex items-center justify-center px-4">
       <div class="max-w-md w-full text-center">
         <div class="mx-auto w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mb-6 shadow-lg shadow-green-500 animate-bounce">
           <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

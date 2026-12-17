@@ -1,7 +1,19 @@
+<div class="bg-slate-800 min-h-dvh antialiased text-slate-300 selection:bg-blue-600 selection:text-white">
+    <header class="lg:hidden sticky top-0 z-20 flex items-center gap-3 bg-gray-900 px-3 py-2 border-b border-slate-700">
+        <button type="button" class="btn btn-ghost btn-square" aria-label="Abrir menú" [attr.aria-expanded]="menuOpen()" (click)="toggleMenu()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+        </button>
+        <span class="text-lg font-bold text-white font-montserrat">Teslo<span class="text-blue-500"> ~ Shop</span></span>
+    </header>
 
-<div class="bg-slate-800 overflow-y-scroll w-screen h-screen antialiased text-slate-300 selection:bg-blue-600 selection:text-white">
-    <div class="flex flex-col relative w-screen">
-        <div id="menu" class="bg-gray-900 min-h-screen z-10 text-slate-300 w-64 fixed left-0 h-screen overflow-y-scroll">
+    @if (menuOpen()) {
+        <div class="lg:hidden fixed inset-0 z-20 bg-black/60" aria-hidden="true" (click)="closeMenu()"></div>
+    }
+
+    <div class="flex flex-col relative">
+        <div id="menu" class="bg-gray-900 z-30 text-slate-300 w-64 max-w-[80vw] fixed left-0 top-0 h-dvh overflow-y-scroll transition-transform duration-200 lg:translate-x-0" [class.-translate-x-full]="!menuOpen()">
            <div id="logo" class="my-4 px-6">
             <h1 routerLink="/"
               class="text-lg md:text-2xl font-bold text-white font-montserrat cursor-pointer">Teslo
@@ -21,7 +33,7 @@
                 </a>
            </div>
            <div id="nav" class="w-full px-6">
-            <a routerLink="/admin/test" class="w-full px-2 inline-flex space-x-2 items-center border-b border-slate-700 py-3 hover:bg-white/5 transition ease-linear duration-150">
+            <a routerLink="/admin/test" (click)="closeMenu()" class="w-full px-2 inline-flex space-x-2 items-center border-b border-slate-700 py-3 hover:bg-white/5 transition ease-linear duration-150">
                 <div>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-white">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
@@ -33,7 +45,7 @@
                     <span class="text-sm text-white/50 hidden md:block">Data Overview</span>
                 </div>
             </a>
-            <a routerLink="/admin/products" routerLinkActive="bg-blue-800"  class="w-full px-2 inline-flex space-x-2 items-center border-b border-slate-700 py-3 hover:bg-white/5 transition ease-linear duration-150">
+            <a routerLink="/admin/products" routerLinkActive="bg-blue-800" (click)="closeMenu()" class="w-full px-2 inline-flex space-x-2 items-center border-b border-slate-700 py-3 hover:bg-white/5 transition ease-linear duration-150">
                 <div>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
@@ -108,7 +120,7 @@
         </div>
     </div>
 
-    <div class="flex-1 ml-64 pt-5 px-6">
+    <div class="flex-1 min-w-0 lg:ml-64 pt-5 px-3 sm:px-6">
       <router-outlet />
     </div>
 

@@ -1,41 +1,22 @@
+<header class="flex flex-col gap-3 my-3 sm:flex-row sm:items-center sm:justify-between">
+  <div class="min-w-0">
+    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold font-montserrat leading-tight">Todos los Productos</h1>
+    <p class="text-sm md:text-lg mt-1 text-white/80">Para todos los gustos <span class="text-amber-200">{{ gender() }}.</span></p>
+  </div>
+  <div class="flex items-center gap-3">
+    <search-bar class="block flex-1 sm:flex-none sm:w-72" (search)="filtrarProductos($event)"></search-bar>
+    <button type="button" (click)="toggleCart()" aria-label="Abrir carrito"
+      class="relative shrink-0 size-11 flex items-center justify-center text-xl rounded-full bg-gray-100 hover:bg-indigo-100 transition">🛒
+      <span
+        class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full shadow">
+        {{ productsCartService.cartItemCount() }}
+      </span>
+    </button>
+  </div>
+</header>
 
-<div class="flex justify-between items-center my-1">
-  <h1 class="text-sm md:text-3xl font-bold font-montserrat mt-1">Todos los Productos</h1>
-  <button (click)="toggleCart()" class="relative p-1 rounded-full bg-gray-100 hover:bg-indigo-100 transition">🛒
-    <span
-      class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full shadow">
-      {{ productsCartService.cartItemCount() }}
-    </span>
-  </button>
-</div>
-@if (gender() === 'kid') {
-  <div class="flex justify-between">
-    <h5 class="text-sm md:text-xl mt-1">Para todos los gustos
-      <span class="text-amber-200">{{gender()}}.</span>
-    </h5>
-    <!-- Aquí montamos el carrito -->
-    <shopping-cart></shopping-cart>
-    <search-bar (search)="filtrarProductos($event)"></search-bar>
-  </div>
-} @else if (gender() === 'women'){
-  <div class="flex justify-between">
-    <h5 class="text-sm md:text-xl mt-1">Para todos los gustos
-      <span class="text-amber-200">{{gender()}}.</span>
-    </h5>
-    <!-- Aquí montamos el carrito -->
-    <shopping-cart></shopping-cart>
-    <search-bar (search)="filtrarProductos($event)"></search-bar>
-  </div>
-} @else {
-  <div class="flex justify-between">
-    <h5 class="text-sm md:text-xl mt-1">Para todos los gustos
-      <span class="text-amber-200">{{gender()}}.</span>
-    </h5>
-    <!-- Aquí montamos el carrito -->
-    <shopping-cart></shopping-cart>
-    <search-bar (search)="filtrarProductos($event)"></search-bar>
-  </div>
-}
+<!-- Aquí montamos el carrito -->
+<shopping-cart></shopping-cart>
 
 @defer (when isLoading()) {
 <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mt-2 gap-3">

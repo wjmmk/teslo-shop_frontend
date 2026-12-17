@@ -8,15 +8,15 @@
 
 <div class="divider"></div>
 
-<div class="flex items-center -mt-8">
-  <div class="-mt-4">
+<div class="flex flex-wrap items-center gap-3 lg:gap-0 lg:flex-nowrap lg:-mt-8">
+  <div class="lg:-mt-4">
     <shared-pagination
     [pages]="productsResource.value()?.pages ?? 0"
     [currentPage]="paginationService.currentPage()"
   />
   </div>
 
-  <select class="select select-bordered text-lg font-semibold w-32 h-16 ml-4 mt-6"
+  <select class="select select-bordered text-lg font-semibold w-24 sm:w-32 h-12 sm:h-16 lg:ml-4 lg:mt-6"
     (change)="productsPerPage.set(+selectPerPage.value)" #selectPerPage>
     <option value="10" class="text-lg font-semibold">10</option>
     <option value="20" class="text-lg font-semibold">20</option>
@@ -24,12 +24,12 @@
     <option value="100" class="text-lg font-semibold">100</option>
   </select>
 
-  <div class="flex flex-1"></div>
+  <div class="hidden sm:flex sm:flex-1"></div>
 
   <button
     routerLink="/admin/products/new"
     routerLinkActive="router-link-active"
-    class="btn btn-primary text-lg font-semibold text-gray-100"
+    class="btn btn-primary w-full sm:w-auto text-lg font-semibold text-gray-100"
   >Nuevo producto</button>
 
 </div>

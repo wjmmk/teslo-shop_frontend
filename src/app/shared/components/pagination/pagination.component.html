@@ -1,8 +1,8 @@
-<div class="join flex justify-center items-center mt-10">
+<div class="join flex flex-wrap justify-center items-center mt-10">
 
   @for (page of getPageList(); track page) {
     <input
-      class="join-item btn btn-lg btn-square focus:text-white checked:text-white"
+      class="join-item btn btn-md sm:btn-lg btn-square focus:text-white checked:text-white"
       type="radio"
       name="options"
       [routerLink]="[]"
