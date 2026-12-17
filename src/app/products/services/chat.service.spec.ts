@@ -1,11 +1,12 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpErrorResponse, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { TimeoutError } from 'rxjs';
 import {
   provideHttpClientTesting,
   HttpTestingController,
 } from '@angular/common/http/testing';
 
-import { ChatService, ChatResponse, ChatHistoryTurn } from './chat.service';
+import { ChatService, ChatResponse, ChatHistoryTurn, CHAT_TIMEOUT_MS } from './chat.service';
 import { environment } from '@environments/environment';
 
 const baseUrl = environment.baseUrl;
@@ -72,6 +73,18 @@ describe('ChatService', () => {
     expect(req.request.body.history).toEqual([]);
     req.flush({});
   });
+
+  it('should fail with a TimeoutError when the backend never answers', fakeAsync(() => {
+    let received: unknown;
+    service.askQuestion('test').subscribe({ error: (err) => (received = err) });
+    const req = httpMock.expectOne(`${baseUrl}/chat/ask`);
+
+    tick(CHAT_TIMEOUT_MS - 1);
+    expect(received).toBeUndefined();
+    tick(1);
+    expect(received instanceof TimeoutError).toBeTrue();
+    expect(req.cancelled).toBeTrue();
+  }));
 
   for (const status of [0, 400, 429, 503]) {
     it(`should propagate HTTP ${status} errors to the caller`, () => {
